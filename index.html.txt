@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>我的台风档案馆</title>
+</head>
+<body>
+  <h1>我的台风档案馆</h1>
+  <p>这里将存放台风数据和图片。网站已上线！</p>
+</body>
+</html>
