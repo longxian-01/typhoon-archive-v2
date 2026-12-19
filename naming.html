@@ -5,22 +5,263 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>台风命名 - SITE-02号风库</title>
   <style>
-    body { margin:0; min-height:100vh; padding:40px 20px; font-family:"Microsoft YaHei",sans-serif; color:#fff;
-      background:linear-gradient(160deg,#03060c,#081321 50%,#04070d); }
-    .wrap { max-width:860px; margin:0 auto; }
-    a.back { color:#6cb6ff; text-decoration:none; font-size:15px; }
-    h1 { margin:18px 0 10px; font-size:26px; }
-    .box { margin-top:20px; padding:22px; background:rgba(18,20,23,.86); border:1px solid rgba(255,255,255,.08);
-      border-radius:14px; color:#b8c4d4; line-height:1.8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: #e8eef7;
+      padding: 36px 20px 70px;
+      background-color: #05080f;
+      background-image:
+        radial-gradient(circle at 25% 15%, rgba(35, 70, 130, 0.35), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(20, 90, 140, 0.28), transparent 50%),
+        linear-gradient(160deg, #03060c 0%, #081321 50%, #04070d 100%);
+      background-attachment: fixed;
+    }
+    .wrap { max-width: 1380px; margin: 0 auto; }
+    .back { display: inline-block; color: #6cb6ff; text-decoration: none; font-size: 15px; margin-bottom: 16px; }
+    .back:hover { text-decoration: underline; }
+    h1 { font-size: 26px; letter-spacing: 2px; margin-bottom: 6px; }
+    .ver { color: #8fa6c0; font-size: 14px; margin-bottom: 20px; }
+
+    .filters {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      background: rgba(18, 20, 23, 0.86);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 16px 18px;
+      margin-bottom: 18px; backdrop-filter: blur(6px);
+    }
+    .filters select {
+      background: #0d131c; color: #e8eef7;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px; padding: 10px 14px;
+      font-size: 14px; outline: none; min-width: 200px;
+    }
+    .filters select:focus { border-color: #35a5ff; }
+
+    .card {
+      background: rgba(15, 18, 24, 0.9);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    h2 { font-size: 18px; color: #8fc7ff; margin-bottom: 14px; letter-spacing: 1px; }
+    .sub-note { color: #9ab0c8; font-size: 13.5px; margin-bottom: 14px; }
+
+    .table-box { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th, td {
+      padding: 10px 12px; text-align: center; white-space: nowrap;
+      border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 14px;
+    }
+    th { background: rgba(28, 36, 48, 0.95); color: #8fc7ff; font-weight: 700; }
+    tbody tr:hover { background: rgba(40, 70, 110, 0.25); }
+    .en { color: #eaf4ff; font-weight: 600; }
+    .cn { color: #9fc7ef; font-size: 13px; margin-top: 2px; }
+
+    .grade-table th, .grade-table td { white-space: normal; }
+    .grade-table td { color: #cfd9e6; line-height: 1.7; }
+    .grade-text p { color: #cfd9e6; line-height: 1.9; font-size: 15px; margin-bottom: 8px; }
+    .grade-text strong { color: #eaf4ff; }
+
+    .empty { text-align: center; padding: 30px; color: #9ab0c8; }
+    @media (max-width: 600px) {
+      body { padding: 24px 12px 50px; }
+      h1 { font-size: 22px; }
+      .filters select { width: 100%; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <a class="back" href="index.html">← 返回风库首页</a>
     <h1>台风命名</h1>
-    <div class="box">
-      这里以后放：西北太平洋命名表、各洋区命名规则、除名与替补记录等。
+    <div class="ver" id="verText"></div>
+
+    <div class="filters">
+      <select id="regionSelect"></select>
+    </div>
+
+    <div id="contentArea"></div>
+
+    <div class="card">
+      <h2>热带气旋等级介绍</h2>
+      <div class="grade-text">
+        <p><strong>TC:</strong> 热带气旋（tropical cyclone） &nbsp; <strong>TD:</strong> 热带低压（tropical depression） &nbsp; <strong>TS:</strong> 热带风暴（tropical storm）</p>
+        <p><strong>STS:</strong> 强热带风暴（severe tropical storm） &nbsp; <strong>TY:</strong> 台风（typhoon） &nbsp; <strong>STY:</strong> 强台风（severe typhoon）</p>
+        <p><strong>SuperTY:</strong> 超强台风（super typhoon）</p>
+        <p><strong>热带气旋等级划分的原则：</strong>热带气旋等级的划分以其底层中心附近最大平均风速为标准。</p>
+        <p><strong>热带气旋等级划分：</strong>热带气旋分为热带低压、热带风暴、强热带风暴、台风、强台风和超强台风六个等级。热带气旋底层中心附近最大平均风速达到10.8m/s~17.1m/s（风力6~7级）为热带低压，达到17.2 m/s~24.4 m/s（风力8~9级）为热带风暴，达到24.5 m/s~32.6 m/s（风力10~11级）为强热带风暴，达到32.7 m/s~41.4 m/s（风力12~13级）为台风，达到41.5 m/s~50.9 m/s（风力14~15级）为强台风，达到或大于51.0 m/s（风力16级或以上）为超强台风。</p>
+      </div>
+      <div class="table-box" style="margin-top:14px;">
+        <table class="grade-table">
+          <thead>
+            <tr>
+              <th>热带气旋等级</th>
+              <th>底层中心附近最大平均风速/(m/s)</th>
+              <th>底层中心附近最大风力/级</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>热带低压（TD）</td><td>10.8~17.1</td><td>6~7</td></tr>
+            <tr><td>热带风暴（TS）</td><td>17.2~24.4</td><td>8~9</td></tr>
+            <tr><td>强热带风暴（STS）</td><td>24.5~32.6</td><td>10~11</td></tr>
+            <tr><td>台风（TY）</td><td>32.7~41.4</td><td>12~13</td></tr>
+            <tr><td>强台风（STY）</td><td>41.5~50.9</td><td>14~15</td></tr>
+            <tr><td>超强台风（SuperTY）</td><td>51.0</td><td>16或以上</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
+
+  <script src="data/naming.js"></script>
+  <script>
+    const regions = [
+      "西北太平洋", "中北太平洋", "东北太平洋", "南太平洋",
+      "北大西洋", "南大西洋", "北印度洋", "西南印度洋",
+      "澳大利亚海域", "莫尔兹比港海域", "雅加达海域"
+    ];
+
+    const data = window.NAMING_DATA;
+    const regionSelect = document.getElementById('regionSelect');
+    const contentArea = document.getElementById('contentArea');
+    document.getElementById('verText').textContent = `命名表版本：${data.version}版`;
+
+    regions.forEach(r => {
+      const opt = document.createElement('option');
+      opt.value = r; opt.textContent = r;
+      if (r === "西北太平洋") opt.selected = true;
+      regionSelect.appendChild(opt);
+    });
+
+    function renderWestPac() {
+      let html = '';
+
+      html += `
+        <div class="card">
+          <h2>ESCAP/WMO台风委员会西北太平洋和南中国海热带气旋命名表（自2026年6月8日起执行）</h2>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>名字来源</th>
+                  <th>英文名 / 中文名</th>
+                  <th>英文名 / 中文名</th>
+                  <th>英文名 / 中文名</th>
+                  <th>英文名 / 中文名</th>
+                  <th>英文名 / 中文名</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.westPacSources.map(row => `
+                  <tr>
+                    <td>${row.source}</td>
+                    ${row.names.map(([en, cn]) => `
+                      <td>
+                        <div class="en">${en}</div>
+                        <div class="cn">${cn}</div>
+                      </td>
+                    `).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      html += `
+        <div class="card">
+          <h2>西北太平洋被除名台风与替换名称</h2>
+          <div class="sub-note">按替换年份顺序整理。</div>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>替换年份</th>
+                  <th>被除名英文名</th>
+                  <th>被除名中文名</th>
+                  <th>替换英文名</th>
+                  <th>替换中文名</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.westPacRetired.map(([oldEn, oldCn, newEn, newCn, year]) => `
+                  <tr>
+                    <td>${year}</td>
+                    <td>${oldEn}</td>
+                    <td>${oldCn}</td>
+                    <td>${newEn}</td>
+                    <td>${newCn}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      return html;
+    }
+
+        function renderOtherRegion(region) {
+      if (region === "南大西洋") {
+        return `<div class="card"><div class="empty">受环境限制，该海域极难发育气旋，无气旋命名表。</div></div>`;
+      }
+
+      const r = data.regions[region];
+      if (!r) {
+        return `<div class="card"><div class="empty">暂未录入「${region}」的命名表，后续补充。</div></div>`;
+      }
+
+      const names = r.names;
+      const rows = [];
+      for (let i = 0; i < names.length; i += 3) {
+        rows.push([names[i], names[i + 1], names[i + 2]]);
+      }
+
+      return `
+        <div class="card">
+          <h2>${r.title}</h2>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>英文名</th><th>中文名</th>
+                  <th>英文名</th><th>中文名</th>
+                  <th>英文名</th><th>中文名</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(row => `
+                  <tr>
+                    ${row.map(cell => cell
+                      ? `<td>${cell[0]}</td><td>${cell[1]}</td>`
+                      : `<td>-</td><td>-</td>`
+                    ).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const region = regionSelect.value;
+      if (region === "西北太平洋") {
+        contentArea.innerHTML = renderWestPac();
+      } else {
+        contentArea.innerHTML = renderOtherRegion(region);
+      }
+    }
+
+    regionSelect.addEventListener('change', render);
+    render();
+  </script>
 </body>
 </html>

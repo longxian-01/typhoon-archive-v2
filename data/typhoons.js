@@ -24,5 +24,6 @@ window.TYPHOON_DATA = [
   { code: "2623", cn: "班朗", en: "Bang-Lang", year: 2026, region: "西北太平洋", beaufort: 13, kts: 85, kmh: 157, cma: 38.046, pressure: 975, category: "C1", ace: 5.3025, nature: "台风", duration: "" },
   { code: "2624", cn: "科罗旺", en: "Krovanh", year: 2026, region: "西北太平洋", beaufort: 11, kts: 65, kmh: 120, cma: 29.094, pressure: 985, category: "STS", ace: 4.0025, nature: "强热带风暴", duration: "" },
   { code: "2625", cn: "杜鹃", en: "Dujuan", year: 2026, region: "西北太平洋", beaufort: 15, kts: 105, kmh: 200, cma: 46.998, pressure: 940, category: "C2", ace: 12.8625, nature: "强台风", duration: "" },
-  { code: "2626", cn: "舒力基", en: "Surigae", year: 2026, region: "西北太平洋", beaufort: 18, kts: 140, kmh: 259, cma: 62.664, pressure: 935, category: "C4", ace: 15.8125, nature: "超强台风", duration: "" }
+  { code: "2626", cn: "舒力基", en: "Surigae", year: 2026, region: "西北太平洋", beaufort: 18, kts: 140, kmh: 259, cma: 62.664, pressure: 935, category: "C4", ace: 15.8125, nature: "超强台风", duration: "" },
+ { code: "0401", cn: "卡塔琳娜", en: "Catarina", year: 2004, month: 3, region: "南大西洋", beaufort: 14, kts: 85, kmh: 157, cma: 40, pressure: 972, category: "C2", ace: 5.5, nature: "飓风", duration: 144 }
 ];
