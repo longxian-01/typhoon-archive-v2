@@ -5,22 +5,204 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>台风档案 - SITE-02号风库</title>
   <style>
-    body { margin:0; min-height:100vh; padding:40px 20px; font-family:"Microsoft YaHei",sans-serif; color:#fff;
-      background:linear-gradient(160deg,#03060c,#081321 50%,#04070d); }
-    .wrap { max-width:860px; margin:0 auto; }
-    a.back { color:#6cb6ff; text-decoration:none; font-size:15px; }
-    h1 { margin:18px 0 10px; font-size:26px; }
-    .box { margin-top:20px; padding:22px; background:rgba(18,20,23,.86); border:1px solid rgba(255,255,255,.08);
-      border-radius:14px; color:#b8c4d4; line-height:1.8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: #e8eef7;
+      padding: 36px 20px 70px;
+      background-color: #05080f;
+      background-image:
+        radial-gradient(circle at 25% 15%, rgba(35, 70, 130, 0.35), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(20, 90, 140, 0.28), transparent 50%),
+        linear-gradient(160deg, #03060c 0%, #081321 50%, #04070d 100%);
+      background-attachment: fixed;
+    }
+    .wrap { max-width: 1380px; margin: 0 auto; }
+    .back {
+      display: inline-block; color: #6cb6ff; text-decoration: none;
+      font-size: 15px; margin-bottom: 16px; transition: 0.2s;
+    }
+    .back:hover { color: #a9d7ff; transform: translateX(-3px); }
+    h1 { font-size: 26px; letter-spacing: 2px; margin-bottom: 20px; }
+
+    .filters {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      background: rgba(18, 20, 23, 0.86);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(6px);
+    }
+    .filters input, .filters select {
+      background: #0d131c;
+      color: #e8eef7;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+    .filters input { flex: 1; min-width: 220px; }
+    .filters input:focus, .filters select:focus { border-color: #35a5ff; }
+    .count { margin-left: auto; align-self: center; color: #8fa6c0; font-size: 14px; }
+
+    .table-box {
+      background: rgba(15, 18, 24, 0.9);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      overflow-x: auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 1180px; }
+    th, td {
+      padding: 11px 12px;
+      text-align: center;
+      white-space: nowrap;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 14px;
+    }
+    th {
+      background: rgba(28, 36, 48, 0.95);
+      color: #8fc7ff;
+      font-weight: 700;
+      position: sticky; top: 0;
+    }
+    tbody tr:hover { background: rgba(40, 70, 110, 0.25); }
+    td a {
+      color: #7ec4ff;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    td a:hover { text-decoration: underline; color: #b9e0ff; }
+    .empty {
+      text-align: center; padding: 42px 20px; color: #9ab0c8;
+    }
+    @media (max-width: 600px) {
+      body { padding: 24px 12px 50px; }
+      h1 { font-size: 22px; }
+      .count { width: 100%; margin-left: 0; text-align: right; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <a class="back" href="index.html">← 返回风库首页</a>
     <h1>台风档案</h1>
-    <div class="box">
-      这里以后按年份、洋区、编号筛选历史台风，并进入各自详情页。
+
+    <div class="filters">
+      <input id="searchInput" type="text" placeholder="搜索中文名或英文名（即时筛选）">
+      <select id="yearSelect"></select>
+      <select id="regionSelect"></select>
+      <span class="count" id="countText"></span>
+    </div>
+
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th>编号</th>
+            <th>中文名</th>
+            <th>英文名</th>
+            <th>蒲福等级</th>
+            <th>最大风速/kts</th>
+            <th>最高强度 km/h</th>
+            <th>CMA标准m/s</th>
+            <th>最低气压/hPa</th>
+            <th>飓风等级</th>
+            <th>ACE</th>
+            <th>性质</th>
+            <th>活跃时间/h</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="empty" id="emptyMsg" style="display:none;">暂无符合条件的数据</div>
     </div>
   </div>
+
+  <script src="data/typhoons.js"></script>
+  <script>
+    const data = window.TYPHOON_DATA || [];
+
+    const searchInput = document.getElementById('searchInput');
+    const yearSelect = document.getElementById('yearSelect');
+    const regionSelect = document.getElementById('regionSelect');
+    const tableBody = document.getElementById('tableBody');
+    const countText = document.getElementById('countText');
+    const emptyMsg = document.getElementById('emptyMsg');
+
+    const regions = [
+      "西北太平洋", "中北太平洋", "东北太平洋", "南太平洋",
+      "北大西洋", "南大西洋", "北印度洋", "西南印度洋",
+      "澳大利亚海域", "莫尔兹比港海域", "雅加达海域"
+    ];
+
+    // 年份下拉：1945~2026，默认2026
+    for (let y = 2026; y >= 1945; y--) {
+      const opt = document.createElement('option');
+      opt.value = y;
+      opt.textContent = y + "年";
+      if (y === 2026) opt.selected = true;
+      yearSelect.appendChild(opt);
+    }
+
+    // 洋区下拉
+    regions.forEach(r => {
+      const opt = document.createElement('option');
+      opt.value = r;
+      opt.textContent = r;
+      if (r === "西北太平洋") opt.selected = true;
+      regionSelect.appendChild(opt);
+    });
+
+    function render() {
+      const kw = searchInput.value.trim().toLowerCase();
+      const year = Number(yearSelect.value);
+      const region = regionSelect.value;
+
+      const list = data
+        .filter(item => {
+          const matchYear = item.year === year;
+          const matchRegion = item.region === region;
+          const matchKw = !kw ||
+            item.cn.toLowerCase().includes(kw) ||
+            item.en.toLowerCase().includes(kw) ||
+            item.code.toLowerCase().includes(kw);
+          return matchYear && matchRegion && matchKw;
+        })
+        .sort((a, b) => String(a.code).localeCompare(String(b.code)));
+
+      tableBody.innerHTML = '';
+      emptyMsg.style.display = list.length ? 'none' : 'block';
+      countText.textContent = `共 ${list.length} 条`;
+
+      list.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.code}</td>
+          <td><a href="typhoon/detail.html?id=${item.code}">${item.cn}</a></td>
+          <td>${item.en}</td>
+          <td>${item.beaufort}</td>
+          <td>${item.kts}</td>
+          <td>${item.kmh}</td>
+          <td>${item.cma}</td>
+          <td>${item.pressure}</td>
+          <td>${item.category}</td>
+          <td>${item.ace}</td>
+          <td>${item.nature}</td>
+          <td>${item.duration === "" ? "-" : item.duration}</td>
+        `;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    searchInput.addEventListener('input', render);
+    yearSelect.addEventListener('change', render);
+    regionSelect.addEventListener('change', render);
+
+    render();
+  </script>
 </body>
 </html>

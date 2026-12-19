@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>台风详情 - SITE-02号风库</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: #e8eef7;
+      padding: 42px 20px 70px;
+      background-color: #05080f;
+      background-image:
+        radial-gradient(circle at 25% 15%, rgba(35, 70, 130, 0.35), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(20, 90, 140, 0.28), transparent 50%),
+        linear-gradient(160deg, #03060c 0%, #081321 50%, #04070d 100%);
+      background-attachment: fixed;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .back {
+      display: inline-block; color: #6cb6ff; text-decoration: none;
+      font-size: 15px; margin-bottom: 18px;
+    }
+    .back:hover { text-decoration: underline; }
+    h1 { font-size: 28px; letter-spacing: 1px; margin-bottom: 8px; }
+    .sub { color: #8fa6c0; font-size: 14px; margin-bottom: 24px; }
+    .card {
+      background: rgba(18, 20, 23, 0.86);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 24px 26px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    h2 { font-size: 18px; color: #8fc7ff; margin-bottom: 14px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px 22px;
+    }
+    .item {
+      background: rgba(8, 13, 20, 0.75);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .label { color: #8fa6c0; font-size: 13px; margin-bottom: 5px; }
+    .value { font-size: 16px; color: #eef5ff; font-weight: 600; }
+    .note { color: #b8c6d8; line-height: 1.8; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="../archive.html">← 返回台风档案</a>
+    <h1 id="title">台风详情</h1>
+    <div class="sub" id="subtitle"></div>
+
+    <div class="card">
+      <h2>基本数据</h2>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>路径 / 云图 / 备注区</h2>
+      <p class="note" id="note">这里以后可以放这个台风的路径图、卫星云图、个人分析笔记。</p>
+    </div>
+  </div>
+
+  <script src="../data/typhoons.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    const data = window.TYPHOON_DATA || [];
+    const item = data.find(x => String(x.code) === String(id));
+
+    if (!item) {
+      document.getElementById('title').textContent = "未找到该台风";
+      document.getElementById('subtitle').textContent = "请返回档案页重新选择。";
+    } else {
+      document.title = `${item.code} ${item.cn} - SITE-02号风库`;
+      document.getElementById('title').textContent = `${item.code} ${item.cn}（${item.en}）`;
+      document.getElementById('subtitle').textContent = `${item.year}年 · ${item.region} · ${item.nature}`;
+
+      const fields = [
+        ["编号", item.code],
+        ["中文名", item.cn],
+        ["英文名", item.en],
+        ["年份", item.year + "年"],
+        ["洋区", item.region],
+        ["蒲福等级", item.beaufort],
+        ["最大风速/kts", item.kts],
+        ["最高强度 km/h", item.kmh],
+        ["CMA标准m/s", item.cma],
+        ["最低气压/hPa", item.pressure],
+        ["飓风等级", item.category],
+        ["ACE", item.ace],
+        ["性质", item.nature],
+        ["活跃时间/h", item.duration === "" ? "-" : item.duration]
+      ];
+
+      document.getElementById('grid').innerHTML = fields.map(([k, v]) => `
+        <div class="item">
+          <div class="label">${k}</div>
+          <div class="value">${v}</div>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
