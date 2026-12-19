@@ -5,22 +5,396 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>台风排行 - SITE-02号风库</title>
   <style>
-    body { margin:0; min-height:100vh; padding:40px 20px; font-family:"Microsoft YaHei",sans-serif; color:#fff;
-      background:linear-gradient(160deg,#03060c,#081321 50%,#04070d); }
-    .wrap { max-width:860px; margin:0 auto; }
-    a.back { color:#6cb6ff; text-decoration:none; font-size:15px; }
-    h1 { margin:18px 0 10px; font-size:26px; }
-    .box { margin-top:20px; padding:22px; background:rgba(18,20,23,.86); border:1px solid rgba(255,255,255,.08);
-      border-radius:14px; color:#b8c4d4; line-height:1.8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: #e8eef7;
+      padding: 36px 20px 70px;
+      background-color: #05080f;
+      background-image:
+        radial-gradient(circle at 25% 15%, rgba(35, 70, 130, 0.35), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(20, 90, 140, 0.28), transparent 50%),
+        linear-gradient(160deg, #03060c 0%, #081321 50%, #04070d 100%);
+      background-attachment: fixed;
+    }
+    .wrap { max-width: 1380px; margin: 0 auto; }
+    .back {
+      display: inline-block; color: #6cb6ff; text-decoration: none;
+      font-size: 15px; margin-bottom: 16px; transition: 0.2s;
+    }
+    .back:hover { color: #a9d7ff; transform: translateX(-3px); }
+    h1 { font-size: 26px; letter-spacing: 2px; margin-bottom: 20px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 10px 18px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(18, 20, 23, 0.86);
+      color: #cfe0f5; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: 0.2s;
+    }
+    .tab-btn:hover { border-color: rgba(53,165,255,0.55); color: #fff; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #1d6fd8, #35a5ff);
+      color: #fff; border-color: transparent;
+      box-shadow: 0 0 18px rgba(53,165,255,0.4);
+    }
+
+    .filters {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      background: rgba(18, 20, 23, 0.86);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 16px 18px;
+      margin-bottom: 18px; backdrop-filter: blur(6px);
+    }
+    .filters select, .filters input {
+      background: #0d131c; color: #e8eef7;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px; padding: 10px 14px;
+      font-size: 14px; outline: none;
+    }
+    .filters input { flex: 1; min-width: 210px; }
+    .filters select:focus, .filters input:focus { border-color: #35a5ff; }
+    .count { margin-left: auto; align-self: center; color: #8fa6c0; font-size: 14px; }
+
+    .table-box {
+      background: rgba(15, 18, 24, 0.9);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; overflow-x: auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 1040px; }
+    th, td {
+      padding: 11px 12px; text-align: center; white-space: nowrap;
+      border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 14px;
+    }
+    th {
+      background: rgba(28, 36, 48, 0.95);
+      color: #8fc7ff; font-weight: 700; position: sticky; top: 0;
+    }
+    tbody tr:hover { background: rgba(40, 70, 110, 0.25); }
+    tbody tr.month-focus { background: rgba(53,165,255,0.16); }
+    td a { color: #7ec4ff; text-decoration: none; font-weight: 700; }
+    td a:hover { text-decoration: underline; color: #b9e0ff; }
+
+    .rank-1 { color: #ffd76a; font-weight: 800; text-shadow: 0 0 8px rgba(255,215,106,0.5); }
+    .rank-2 { color: #d7e5f7; font-weight: 800; }
+    .rank-3 { color: #d99b6c; font-weight: 800; }
+
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 12px; border: 1px solid rgba(255,255,255,0.15);
+      color: #bcd4ee; background: rgba(255,255,255,0.04);
+    }
+
+    .empty { text-align: center; padding: 42px 20px; color: #9ab0c8; }
+    @media (max-width: 600px) {
+      body { padding: 24px 12px 50px; }
+      h1 { font-size: 22px; }
+      .count { width: 100%; margin-left: 0; text-align: right; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <a class="back" href="index.html">← 返回风库首页</a>
     <h1>台风排行</h1>
-    <div class="box">
-      这里以后放：强度排行、气压排行、ACE排行、寿命排行等筛选与榜单。
+
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" data-metric="kts">风速榜</button>
+      <button class="tab-btn" data-metric="pressure">气压榜</button>
+      <button class="tab-btn" data-metric="ace">ACE榜</button>
+      <button class="tab-btn" data-metric="size">环流榜</button>
+      <button class="tab-btn" data-metric="duration">存活时间榜</button>
+    </div>
+
+    <div class="filters">
+      <select id="timeType">
+        <option value="all" selected>全年代</option>
+        <option value="year">单年</option>
+        <option value="month">单月</option>
+      </select>
+
+      <select id="regionSelect"></select>
+      <select id="eraSelect">
+        <option value="all" selected>全记录</option>
+        <option value="20c">20世纪</option>
+        <option value="21c">21世纪</option>
+      </select>
+      <select id="yearSelect" style="display:none;"></select>
+      <select id="monthSelect" style="display:none;"></select>
+      <select id="evalSelect">
+        <option value="wind" selected>风评</option>
+        <option value="official">官评</option>
+      </select>
+
+      <input id="searchInput" type="text" placeholder="先选时间范围，再搜索名称/编号">
+      <span class="count" id="countText"></span>
+    </div>
+
+    <div class="table-box">
+      <table>
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="empty" id="emptyMsg" style="display:none;">暂无符合条件的数据</div>
     </div>
   </div>
+
+  <script src="data/typhoons.js"></script>
+  <script src="data/ranking.js"></script>
+  <script>
+    const regions = [
+      "西北太平洋", "中北太平洋", "东北太平洋", "南太平洋",
+      "北大西洋", "南大西洋", "北印度洋", "西南印度洋",
+      "澳大利亚海域", "莫尔兹比港海域", "雅加达海域"
+    ];
+
+    const timeType = document.getElementById('timeType');
+    const regionSelect = document.getElementById('regionSelect');
+    const eraSelect = document.getElementById('eraSelect');
+    const yearSelect = document.getElementById('yearSelect');
+    const monthSelect = document.getElementById('monthSelect');
+    const evalSelect = document.getElementById('evalSelect');
+    const searchInput = document.getElementById('searchInput');
+    const tableHead = document.getElementById('tableHead');
+    const tableBody = document.getElementById('tableBody');
+    const countText = document.getElementById('countText');
+    const emptyMsg = document.getElementById('emptyMsg');
+    const tabs = document.getElementById('tabs');
+
+    let currentMetric = 'kts';
+
+    regions.forEach(r => {
+      const opt = document.createElement('option');
+      opt.value = r; opt.textContent = r;
+      if (r === "西北太平洋") opt.selected = true;
+      regionSelect.appendChild(opt);
+    });
+
+    for (let y = 2026; y >= 1979; y--) {
+      const opt = document.createElement('option');
+      opt.value = y; opt.textContent = y + "年";
+      if (y === 2026) opt.selected = true;
+      yearSelect.appendChild(opt);
+    }
+
+    for (let m = 1; m <= 12; m++) {
+      const opt = document.createElement('option');
+      opt.value = m; opt.textContent = m + "月";
+      if (m === 1) opt.selected = true;
+      monthSelect.appendChild(opt);
+    }
+
+    // 合并档案数据与历史风王数据
+    function buildPool() {
+      const pool = [];
+
+      (window.TYPHOON_DATA || []).forEach(t => {
+        const num = Number(String(t.code).slice(-2));
+        const inferMonth = t.month || Math.min(12, 6 + Math.floor((num - 1) / 5));
+        pool.push({
+          code: String(t.code),
+          cn: t.cn,
+          en: t.en,
+          year: t.year,
+          month: inferMonth,
+          region: t.region || "西北太平洋",
+          wind: {
+            kts: t.kts,
+            pressure: t.pressure,
+            ace: t.ace,
+            size: t.size ?? null,
+            duration: t.duration === "" || t.duration == null ? null : Number(t.duration),
+            nature: t.nature
+          },
+          official: {
+            kts: t.officialKts ?? t.kts,
+            pressure: t.officialPressure ?? t.pressure,
+            ace: t.officialAce ?? t.ace,
+            size: t.officialSize ?? t.size ?? null,
+            duration: t.duration === "" || t.duration == null ? null : Number(t.duration),
+            nature: t.nature
+          }
+        });
+      });
+
+      (window.RANKING_HISTORY || []).forEach(h => {
+        const idx = pool.findIndex(x => x.code === String(h.code));
+        if (idx >= 0) pool.splice(idx, 1);
+        pool.push(h);
+      });
+
+      return pool;
+    }
+
+    const pool = buildPool();
+
+    function updateDynamicSelects() {
+      const type = timeType.value;
+      eraSelect.style.display = type === 'all' ? '' : 'none';
+      yearSelect.style.display = type === 'year' ? '' : 'none';
+      monthSelect.style.display = type === 'month' ? '' : 'none';
+    }
+
+    function getMetricValue(item, mode, metric) {
+      const obj = item[mode] || {};
+      return obj[metric];
+    }
+
+    function pickBest(candidates, mode, metric) {
+      if (!candidates.length) return null;
+      return candidates.reduce((best, cur) => {
+        const vb = getMetricValue(best, mode, metric);
+        const vc = getMetricValue(cur, mode, metric);
+        if (vc == null) return best;
+        if (vb == null) return cur;
+        if (metric === 'pressure') return vc < vb ? cur : best;
+        return vc > vb ? cur : best;
+      });
+    }
+
+    function renderHead() {
+      const metricLabels = {
+        kts: '最大风速 / kt',
+        pressure: '最低气压 / hPa',
+        ace: 'ACE',
+        size: '环流规模 / km',
+        duration: '存活时间 / h'
+      };
+      tableHead.innerHTML = `
+        <tr>
+          <th>排名</th>
+          <th>编号</th>
+          <th>中文名</th>
+          <th>英文名</th>
+          <th>年份</th>
+          <th>月份</th>
+          <th>洋区</th>
+          <th>${metricLabels[currentMetric]}</th>
+          <th>性质</th>
+          <th>评价</th>
+        </tr>
+      `;
+    }
+
+    function render() {
+      const type = timeType.value;
+      const region = regionSelect.value;
+      const era = eraSelect.value;
+      const year = Number(yearSelect.value);
+      const focusMonth = Number(monthSelect.value);
+      const mode = evalSelect.value;
+      const kw = searchInput.value.trim().toLowerCase();
+
+      // 基础过滤（洋区、时代、关键词）
+      let filtered = pool.filter(item => {
+        if ((item.region || "西北太平洋") !== region) return false;
+        if (era === '20c' && item.year >= 2000) return false;
+        if (era === '21c' && item.year < 2000) return false;
+        if (kw) {
+          const hay = `${item.cn} ${item.en} ${item.code}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      let displayList = [];
+
+      if (type === 'year') {
+        // 单年：该年全部台风一起排
+        displayList = filtered.filter(item => item.year === year);
+      } else if (type === 'all') {
+        // 全年代：每一年只挑最强的一个
+        const byYear = new Map();
+        filtered.forEach(item => {
+          if (!byYear.has(item.year)) byYear.set(item.year, []);
+          byYear.get(item.year).push(item);
+        });
+        byYear.forEach(arr => {
+          const best = pickBest(arr, mode, currentMetric);
+          if (best) displayList.push(best);
+        });
+      } else if (type === 'month') {
+        // 单月：1~12月，每个月只挑最强的一个，12个月一起排
+        const byMonth = new Map();
+        filtered.forEach(item => {
+          const m = Number(item.month) || 1;
+          if (!byMonth.has(m)) byMonth.set(m, []);
+          byMonth.get(m).push(item);
+        });
+        for (let m = 1; m <= 12; m++) {
+          const arr = byMonth.get(m);
+          if (arr && arr.length) {
+            const best = pickBest(arr, mode, currentMetric);
+            if (best) displayList.push({ ...best, _monthGroup: m });
+          }
+        }
+      }
+
+      // 按当前指标排序
+      displayList.sort((a, b) => {
+        const va = getMetricValue(a, mode, currentMetric);
+        const vb = getMetricValue(b, mode, currentMetric);
+        if (va == null && vb == null) return 0;
+        if (va == null) return 1;
+        if (vb == null) return -1;
+        if (currentMetric === 'pressure') return va - vb;
+        return vb - va;
+      });
+
+      renderHead();
+      tableBody.innerHTML = '';
+      emptyMsg.style.display = displayList.length ? 'none' : 'block';
+      countText.textContent = `共 ${displayList.length} 条`;
+
+      displayList.forEach((item, index) => {
+        const rank = index + 1;
+        const val = getMetricValue(item, mode, currentMetric);
+        const obj = item[mode] || {};
+        const rankClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : '';
+        const monthVal = type === 'month' ? (item._monthGroup || item.month || '-') : (item.month || '-');
+
+        const tr = document.createElement('tr');
+        if (type === 'month' && Number(monthVal) === focusMonth) {
+          tr.classList.add('month-focus');
+        }
+        tr.innerHTML = `
+          <td class="${rankClass}">${rank}</td>
+          <td>${item.code}</td>
+          <td><a href="typhoon/detail.html?id=${item.code}">${item.cn}</a></td>
+          <td>${item.en}</td>
+          <td>${item.year}</td>
+          <td>${monthVal}</td>
+          <td>${item.region || "西北太平洋"}</td>
+          <td>${val == null ? '-' : val}</td>
+          <td>${obj.nature || '-'}</td>
+          <td><span class="badge">${mode === 'wind' ? '风评' : '官评'}</span></td>
+        `;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    tabs.addEventListener('click', e => {
+      const btn = e.target.closest('.tab-btn');
+      if (!btn) return;
+      tabs.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentMetric = btn.dataset.metric;
+      render();
+    });
+
+    timeType.addEventListener('change', () => { updateDynamicSelects(); render(); });
+    regionSelect.addEventListener('change', render);
+    eraSelect.addEventListener('change', render);
+    yearSelect.addEventListener('change', render);
+    monthSelect.addEventListener('change', render);
+    evalSelect.addEventListener('change', render);
+    searchInput.addEventListener('input', render);
+
+    updateDynamicSelects();
+    render();
+  </script>
 </body>
 </html>

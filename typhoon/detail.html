@@ -18,11 +18,8 @@
         linear-gradient(160deg, #03060c 0%, #081321 50%, #04070d 100%);
       background-attachment: fixed;
     }
-    .wrap { max-width: 860px; margin: 0 auto; }
-    .back {
-      display: inline-block; color: #6cb6ff; text-decoration: none;
-      font-size: 15px; margin-bottom: 18px;
-    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .back { display: inline-block; color: #6cb6ff; text-decoration: none; font-size: 15px; margin-bottom: 18px; }
     .back:hover { text-decoration: underline; }
     h1 { font-size: 28px; letter-spacing: 1px; margin-bottom: 8px; }
     .sub { color: #8fa6c0; font-size: 14px; margin-bottom: 24px; }
@@ -35,25 +32,26 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.45);
     }
     h2 { font-size: 18px; color: #8fc7ff; margin-bottom: 14px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px 22px;
-    }
-    .item {
-      background: rgba(8, 13, 20, 0.75);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 10px;
-      padding: 12px 14px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 18px; }
+    .item { background: rgba(8, 13, 20, 0.75); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 12px 14px; }
     .label { color: #8fa6c0; font-size: 13px; margin-bottom: 5px; }
     .value { font-size: 16px; color: #eef5ff; font-weight: 600; }
     .note { color: #b8c6d8; line-height: 1.8; font-size: 15px; }
+    .img-box { text-align: center; margin-top: 10px; }
+    .img-box img {
+      max-width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 8px 26px rgba(0,0,0,0.5);
+    }
+    .img-caption { color: #8fa6c0; font-size: 13px; margin-top: 8px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <a class="back" href="../archive.html">← 返回台风档案</a>
+&nbsp;&nbsp;|&nbsp;&nbsp;
+<a class="back" href="../ranking.html">← 返回台风排行</a>
     <h1 id="title">台风详情</h1>
     <div class="sub" id="subtitle"></div>
 
@@ -63,49 +61,106 @@
     </div>
 
     <div class="card">
-      <h2>路径 / 云图 / 备注区</h2>
-      <p class="note" id="note">这里以后可以放这个台风的路径图、卫星云图、个人分析笔记。</p>
+      <h2>卫星云图</h2>
+      <div class="img-box" id="satBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>路径图</h2>
+      <div class="img-box" id="trackBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>备注 / 分析</h2>
+      <p class="note" id="note"></p>
     </div>
   </div>
 
   <script src="../data/typhoons.js"></script>
+  <script src="../data/ranking.js"></script>
   <script>
     const params = new URLSearchParams(location.search);
     const id = params.get('id');
-    const data = window.TYPHOON_DATA || [];
-    const item = data.find(x => String(x.code) === String(id));
+    const normalData = window.TYPHOON_DATA || [];
+    const historyData = window.RANKING_HISTORY || [];
+
+    let item = historyData.find(x => String(x.code) === String(id));
+    let isHistory = !!item;
 
     if (!item) {
-      document.getElementById('title').textContent = "未找到该台风";
-      document.getElementById('subtitle').textContent = "请返回档案页重新选择。";
+      const t = normalData.find(x => String(x.code) === String(id));
+      if (t) {
+        item = {
+          code: String(t.code),
+          cn: t.cn,
+          en: t.en,
+          year: t.year,
+          month: t.month || '',
+          region: t.region || "西北太平洋",
+          wind: { kts: t.kts, pressure: t.pressure, ace: t.ace, size: t.size ?? null, duration: t.duration, nature: t.nature },
+          official: { kts: t.officialKts ?? t.kts, pressure: t.officialPressure ?? t.pressure, ace: t.officialAce ?? t.ace, size: t.officialSize ?? t.size ?? null, duration: t.duration, nature: t.nature }
+        };
+      }
+    }
+
+    const titleEl = document.getElementById('title');
+    const subtitleEl = document.getElementById('subtitle');
+    const gridEl = document.getElementById('grid');
+    const noteEl = document.getElementById('note');
+    const satBox = document.getElementById('satBox');
+    const trackBox = document.getElementById('trackBox');
+
+    if (!item) {
+      titleEl.textContent = "未找到该台风";
+      subtitleEl.textContent = "请返回档案或排行页重新选择。";
     } else {
       document.title = `${item.code} ${item.cn} - SITE-02号风库`;
-      document.getElementById('title').textContent = `${item.code} ${item.cn}（${item.en}）`;
-      document.getElementById('subtitle').textContent = `${item.year}年 · ${item.region} · ${item.nature}`;
+      titleEl.textContent = `${item.code} ${item.cn}（${item.en}）`;
+      subtitleEl.textContent = `${item.year}年 · ${item.region || "西北太平洋"}`;
+
+      const w = item.wind || {};
+      const o = item.official || w;
 
       const fields = [
         ["编号", item.code],
         ["中文名", item.cn],
         ["英文名", item.en],
         ["年份", item.year + "年"],
-        ["洋区", item.region],
-        ["蒲福等级", item.beaufort],
-        ["最大风速/kts", item.kts],
-        ["最高强度 km/h", item.kmh],
-        ["CMA标准m/s", item.cma],
-        ["最低气压/hPa", item.pressure],
-        ["飓风等级", item.category],
-        ["ACE", item.ace],
-        ["性质", item.nature],
-        ["活跃时间/h", item.duration === "" ? "-" : item.duration]
+        ["洋区", item.region || "西北太平洋"],
+        ["风评最大风速/kt", w.kts ?? "-"],
+        ["风评最低气压/hPa", w.pressure ?? "-"],
+        ["风评ACE", w.ace ?? "-"],
+        ["风评性质", w.nature ?? "-"],
+        ["官评最大风速/kt", o.kts ?? "-"],
+        ["官评最低气压/hPa", o.pressure ?? "-"],
+        ["官评ACE", o.ace ?? "-"],
+        ["官评性质", o.nature ?? "-"],
+        ["环流规模/km", w.size ?? "-"],
+        ["存活时间/h", w.duration ?? "-"]
       ];
 
-      document.getElementById('grid').innerHTML = fields.map(([k, v]) => `
+      gridEl.innerHTML = fields.map(([k, v]) => `
         <div class="item">
           <div class="label">${k}</div>
           <div class="value">${v}</div>
         </div>
       `).join('');
+
+      noteEl.textContent = item.note || "暂无备注，后续可在这里补充路径分析、卫星云图说明或个人笔记。";
+
+      if (item.satImg) {
+        const src = item.satImg.startsWith('../') ? item.satImg : '../' + item.satImg;
+        satBox.innerHTML = `<img src="${src}" alt="卫星云图"><div class="img-caption">${item.cn} 卫星云图</div>`;
+      } else {
+        satBox.innerHTML = `<p class="note">暂无卫星云图，可后续在 images 文件夹补充。</p>`;
+      }
+
+      if (item.trackImg) {
+        const src = item.trackImg.startsWith('../') ? item.trackImg : '../' + item.trackImg;
+        trackBox.innerHTML = `<img src="${src}" alt="路径图"><div class="img-caption">${item.cn} 路径图</div>`;
+      } else {
+        trackBox.innerHTML = `<p class="note">暂无路径图，可后续在 images 文件夹补充。</p>`;
+      }
     }
   </script>
 </body>

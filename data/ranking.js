@@ -1,0 +1,33 @@
+window.RANKING_HISTORY = [
+  {
+    code: "7919", cn: "泰培", en: "Tip", year: 1979, month: 10, region: "西北太平洋",
+    wind: { kts: 175, pressure: 865, ace: 80.0, size: 2220, duration: 330, nature: "超顶超" },
+    official: { kts: 165, pressure: 870, ace: 75.0, size: 2220, duration: 330, nature: "超强台风" },
+    satImg: "images/tip-1979-sat.jpg",
+    trackImg: "images/tip-1979-track.jpg",
+    note: "1979年风王，史上最强热带气旋之一。"
+  },
+  { code: "8019", cn: "温妮", en: "Wynne", year: 1980, month: 9, region: "西北太平洋", wind: { kts: 165, pressure: 888, ace: 45.0, size: 1500, duration: 260, nature: "顶超" }, official: { kts: 155, pressure: 895, ace: 42.0, size: 1500, duration: 260, nature: "超强台风" } },
+  { code: "8122", cn: "埃尔茜", en: "Elsie", year: 1981, month: 10, region: "西北太平洋", wind: { kts: 160, pressure: 888, ace: 44.0, size: 1400, duration: 240, nature: "顶超" }, official: { kts: 150, pressure: 895, ace: 40.0, size: 1400, duration: 240, nature: "超强台风" } },
+  { code: "8219", cn: "玛克", en: "Mac", year: 1982, month: 9, region: "西北太平洋", wind: { kts: 160, pressure: 895, ace: 38.0, size: 1300, duration: 220, nature: "顶超" }, official: { kts: 150, pressure: 900, ace: 35.0, size: 1300, duration: 220, nature: "超强台风" } },
+  { code: "8311", cn: "弗罗斯特", en: "Forrest", year: 1983, month: 9, region: "西北太平洋", wind: { kts: 165, pressure: 875, ace: 46.0, size: 1600, duration: 250, nature: "顶超" }, official: { kts: 155, pressure: 885, ace: 42.0, size: 1600, duration: 250, nature: "超强台风" } },
+  { code: "8422", cn: "瓦妮莎", en: "Vanessa", year: 1984, month: 10, region: "西北太平洋", wind: { kts: 175, pressure: 875, ace: 48.0, size: 1500, duration: 240, nature: "超顶超" }, official: { kts: 160, pressure: 880, ace: 44.0, size: 1500, duration: 240, nature: "超强台风" } },
+  { code: "8519", cn: "多特", en: "Dot", year: 1985, month: 9, region: "西北太平洋", wind: { kts: 160, pressure: 893, ace: 40.0, size: 1400, duration: 230, nature: "顶超" }, official: { kts: 150, pressure: 900, ace: 37.0, size: 1400, duration: 230, nature: "超强台风" } },
+  { code: "8607", cn: "佩吉", en: "Peggy", year: 1986, month: 8, region: "西北太平洋", wind: { kts: 160, pressure: 898, ace: 39.0, size: 1300, duration: 210, nature: "顶超" }, official: { kts: 150, pressure: 905, ace: 36.0, size: 1300, duration: 210, nature: "超强台风" } },
+  { code: "8715", cn: "霍利", en: "Holly", year: 1987, month: 9, region: "西北太平洋", wind: { kts: 175, pressure: 875, ace: 47.0, size: 1500, duration: 240, nature: "超顶超" }, official: { kts: 160, pressure: 880, ace: 43.0, size: 1500, duration: 240, nature: "超强台风" } },
+  { code: "8819", cn: "纳尔逊", en: "Nelson", year: 1988, month: 9, region: "西北太平洋", wind: { kts: 165, pressure: 888, ace: 45.0, size: 1500, duration: 240, nature: "顶超" }, official: { kts: 155, pressure: 895, ace: 41.0, size: 1500, duration: 240, nature: "超强台风" } },
+  { code: "8918", cn: "高登", en: "Gordon", year: 1989, month: 9, region: "西北太平洋", wind: { kts: 165, pressure: 885, ace: 44.0, size: 1400, duration: 230, nature: "顶超" }, official: { kts: 155, pressure: 890, ace: 40.0, size: 1400, duration: 230, nature: "超强台风" } },
+  { code: "9025", cn: "迈克", en: "Mike", year: 1990, month: 11, region: "西北太平洋", wind: { kts: 170, pressure: 880, ace: 46.0, size: 1500, duration: 250, nature: "超顶超" }, official: { kts: 160, pressure: 885, ace: 42.0, size: 1500, duration: 250, nature: "超强台风" } },
+  { code: "9120", cn: "尤瑞", en: "Yuri", year: 1991, month: 9, region: "西北太平洋", wind: { kts: 160, pressure: 890, ace: 40.0, size: 1400, duration: 230, nature: "顶超" }, official: { kts: 150, pressure: 895, ace: 37.0, size: 1400, duration: 230, nature: "超强台风" } },
+  { code: "9230", cn: "盖伊", en: "Gay", year: 1992, month: 11, region: "西北太平洋", wind: { kts: 175, pressure: 885, ace: 47.0, size: 1500, duration: 250, nature: "超顶超" }, official: { kts: 160, pressure: 890, ace: 43.0, size: 1500, duration: 250, nature: "超强台风" } },
+  { code: "9302", cn: "科林", en: "Koryn", year: 1993, month: 7, region: "西北太平洋", wind: { kts: 165, pressure: 895, ace: 45.0, size: 1400, duration: 240, nature: "顶超" }, official: { kts: 155, pressure: 900, ace: 41.0, size: 1400, duration: 240, nature: "超强台风" } },
+  { code: "9425", cn: "梅丽莎", en: "Melissa", year: 1994, month: 9, region: "西北太平洋", wind: { kts: 150, pressure: 905, ace: 36.0, size: 1300, duration: 220, nature: "超强台风" }, official: { kts: 145, pressure: 910, ace: 33.0, size: 1300, duration: 220, nature: "超强台风" } },
+  { code: "9520", cn: "安琪拉", en: "Angela", year: 1995, month: 10, region: "西北太平洋", wind: { kts: 155, pressure: 885, ace: 40.0, size: 1400, duration: 240, nature: "顶超" }, official: { kts: 150, pressure: 895, ace: 37.0, size: 1400, duration: 240, nature: "超强台风" } },
+  { code: "9624", cn: "戴尔", en: "Dale", year: 1996, month: 10, region: "西北太平洋", wind: { kts: 145, pressure: 885, ace: 38.0, size: 1500, duration: 250, nature: "超强台风" }, official: { kts: 140, pressure: 895, ace: 35.0, size: 1500, duration: 250, nature: "超强台风" } },
+  { code: "9714", cn: "伊万", en: "Ivan", year: 1997, month: 9, region: "西北太平洋", wind: { kts: 160, pressure: 905, ace: 42.0, size: 1400, duration: 230, nature: "顶超" }, official: { kts: 150, pressure: 910, ace: 39.0, size: 1400, duration: 230, nature: "超强台风" } },
+  { code: "9810", cn: "谢柏", en: "Zeb", year: 1998, month: 10, region: "西北太平洋", wind: { kts: 180, pressure: 872, ace: 49.0, size: 1700, duration: 260, nature: "超顶超" }, official: { kts: 170, pressure: 880, ace: 45.0, size: 1700, duration: 260, nature: "超强台风" } },
+  { code: "9912", cn: "巴特", en: "Bart", year: 1999, month: 9, region: "西北太平洋", wind: { kts: 140, pressure: 930, ace: 30.0, size: 1200, duration: 200, nature: "超强台风" }, official: { kts: 135, pressure: 935, ace: 28.0, size: 1200, duration: 200, nature: "超强台风" } },
+  { code: "1330", cn: "海燕", en: "Haiyan", year: 2013, month: 11, region: "西北太平洋", wind: { kts: 170, pressure: 895, ace: 48.0, size: 1600, duration: 240, nature: "超顶超" }, official: { kts: 170, pressure: 895, ace: 45.0, size: 1600, duration: 240, nature: "超强台风" } },
+  { code: "1614", cn: "莫兰蒂", en: "Meranti", year: 2016, month: 9, region: "西北太平洋", wind: { kts: 165, pressure: 890, ace: 42.0, size: 1500, duration: 220, nature: "顶超" }, official: { kts: 165, pressure: 890, ace: 40.0, size: 1500, duration: 220, nature: "超强台风" } },
+  { code: "2019", cn: "天鹅", en: "Goni", year: 2020, month: 10, region: "西北太平洋", wind: { kts: 170, pressure: 884, ace: 44.0, size: 1400, duration: 230, nature: "超顶超" }, official: { kts: 165, pressure: 890, ace: 41.0, size: 1400, duration: 230, nature: "超强台风" } }
+];
