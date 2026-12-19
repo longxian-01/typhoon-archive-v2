@@ -5,21 +5,231 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>关于本站 - SITE-02号风库</title>
   <style>
-    body { margin:0; min-height:100vh; padding:40px 20px; font-family:"Microsoft YaHei",sans-serif; color:#fff;
-      background:linear-gradient(160deg,#03060c,#081321 50%,#04070d); }
-    .wrap { max-width:860px; margin:0 auto; }
-    a.back { color:#6cb6ff; text-decoration:none; font-size:15px; }
-    h1 { margin:18px 0 10px; font-size:26px; }
-    .box { margin-top:20px; padding:22px; background:rgba(18,20,23,.86); border:1px solid rgba(255,255,255,.08);
-      border-radius:14px; color:#b8c4d4; line-height:1.8; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: #e8eef7;
+      padding: 46px 20px 70px;
+      background-color: #05080f;
+      background-image:
+        radial-gradient(circle at 25% 15%, rgba(35, 70, 130, 0.35), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(20, 90, 140, 0.28), transparent 50%),
+        linear-gradient(160deg, #03060c 0%, #081321 50%, #04070d 100%);
+      background-attachment: fixed;
+    }
+
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .back {
+      display: inline-block;
+      color: #6cb6ff;
+      text-decoration: none;
+      font-size: 15px;
+      margin-bottom: 18px;
+      transition: 0.2s;
+    }
+
+    .back:hover {
+      color: #a9d7ff;
+      transform: translateX(-3px);
+    }
+
+    h1 {
+      font-size: 28px;
+      letter-spacing: 2px;
+      margin-bottom: 26px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    }
+
+    .card {
+      background: rgba(18, 20, 23, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 26px 28px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(6px);
+    }
+
+    h2 {
+      font-size: 19px;
+      color: #8fc7ff;
+      margin-bottom: 14px;
+      letter-spacing: 1px;
+    }
+
+    p {
+      font-size: 15.5px;
+      line-height: 1.9;
+      color: #cfd9e6;
+      margin-bottom: 10px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .source-group {
+      margin-bottom: 14px;
+    }
+
+    .source-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .source-title {
+      color: #aebdd0;
+      margin-bottom: 6px;
+    }
+
+    .source-item {
+      font-size: 15px;
+      line-height: 1.9;
+      color: #cfd9e6;
+    }
+
+    a.link {
+      color: #6cb6ff;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    a.link:hover {
+      text-decoration: underline;
+      color: #a9d7ff;
+    }
+
+    .log-date {
+      color: #8fc7ff;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    .log-list {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .log-list li {
+      position: relative;
+      padding-left: 16px;
+      margin-bottom: 8px;
+      font-size: 15px;
+      line-height: 1.8;
+      color: #cfd9e6;
+    }
+
+    .log-list li::before {
+      content: "·";
+      position: absolute;
+      left: 0;
+      color: #6cb6ff;
+      font-weight: 700;
+    }
+
+    .signature-wrap {
+      margin-top: 46px;
+      text-align: right;
+      padding-right: 8px;
+    }
+
+    .signature {
+      display: inline-block;
+      font-family: "STXingkai", "华文行楷", "FZShuTi", "KaiTi", "楷体", "Brush Script MT", cursive;
+      font-size: 46px;
+      font-style: italic;
+      letter-spacing: 5px;
+      line-height: 1;
+      transform: rotate(-4deg);
+      background: linear-gradient(100deg, #7cc4ff 0%, #cfe9ff 50%, #ffffff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(60, 160, 255, 0.35));
+      user-select: none;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 30px 16px 50px; }
+      h1 { font-size: 24px; }
+      .card { padding: 20px 18px; }
+      p, .source-item, .log-list li { font-size: 14.5px; }
+      .signature { font-size: 38px; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <a class="back" href="index.html">← 返回风库首页</a>
     <h1>关于本站</h1>
-    <div class="box">
-      SITE-02号风库，个人台风数据与图像归档站点。后续可在这里写站点说明、数据来源、更新日志与联系方式。
+
+    <div class="card">
+      <h2>站点说明</h2>
+      <p>本站为编号 SITE-02 号的气旋数据库，2026年12月1日人工建站，AI助手 Deepseek 协助建站，至 2026年12月18日起，风库无限期免费开放。</p>
+      <p>SITE-02 号风库全面继承 SITE-01 号风库的数据，同时，进一步提升了数据的稳定性和查询速度，在页面更加简洁明了的同时进行全面汉化，大幅降低了使用难度。</p>
+      <p>气旋信息将会持续更新，祝您使用愉快！</p>
+    </div>
+
+    <div class="card">
+      <h2>数据来源</h2>
+
+      <div class="source-group">
+        <p class="source-title">台风数据来自：</p>
+        <div class="source-item">中央气象台（CMA）<br>
+          <a class="link" href="https://www.nmc.cn" target="_blank" rel="noopener">https://www.nmc.cn</a>
+        </div>
+        <div class="source-item">日本气象厅（JMA）<br>
+          <a class="link" href="https://www.jma.go.jp/jma/index.html" target="_blank" rel="noopener">https://www.jma.go.jp/jma/index.html</a>
+        </div>
+        <div class="source-item">联合台风警报中心（JTWC）<br>
+          <a class="link" href="https://www.metoc.navy.mil/jtwc/jtwc.html" target="_blank" rel="noopener">https://www.metoc.navy.mil/jtwc/jtwc.html</a>
+        </div>
+        <p>及部分认可度较高的风评。</p>
+      </div>
+
+      <div class="source-group">
+        <p class="source-title">云图数据来源：</p>
+        <div class="source-item">向日葵8号<br>
+          <a class="link" href="https://himawari8.nict.go.jp/zh/himawari8-image.htm" target="_blank" rel="noopener">https://himawari8.nict.go.jp/zh/himawari8-image.htm</a>
+        </div>
+        <div class="source-item">SSD<br>
+          <a class="link" href="https://www.ospo.noaa.gov/products/ocean/tropical/floaters.html" target="_blank" rel="noopener">https://www.ospo.noaa.gov/products/ocean/tropical/floaters.html</a>
+        </div>
+        <div class="source-item">Dapiya<br>
+          <a class="link" href="https://www.dapiya.cn" target="_blank" rel="noopener">https://www.dapiya.cn</a>
+        </div>
+        <div class="source-item">NHC<br>
+          <a class="link" href="https://www.nhc.noaa.gov" target="_blank" rel="noopener">https://www.nhc.noaa.gov</a>
+        </div>
+        <div class="source-item">Digital-typhoon<br>
+          <a class="link" href="https://agora.ex.nii.ac.jp/digital-typhoon/" target="_blank" rel="noopener">https://agora.ex.nii.ac.jp/digital-typhoon/</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>更新日志</h2>
+      <div class="log-date">2026.12.18</div>
+      <ul class="log-list">
+        <li>2025，2026年所有气旋数据录入“台风档案”。</li>
+        <li>2025，2026年气旋排名数据与全年代部分著名台风数据录入“台风排行”。</li>
+        <li>“特殊风暴”更新部分奇特气旋记录。</li>
+        <li>2026年版西北太平洋台风命名表更新，全球各洋区气旋命名表更新，一并录入“台风命名”。</li>
+      </ul>
+    </div>
+
+    <div class="signature-wrap">
+      <span class="signature">Long</span>
     </div>
   </div>
 </body>
