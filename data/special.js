@@ -21,14 +21,14 @@ window.SPECIAL_STORMS = [
     detailId: ""
   },
   {
-    code: "0401",
+    code: "SA0401",
     cn: "卡塔琳娜",
     en: "Catarina",
     year: 2004,
     region: "南大西洋",
     tags: ["南大西洋罕见飓风", "破纪录"],
     highlight: "南大西洋极少数达到飓风强度的热带气旋，打破了该海域难以发育强气旋的常识。",
-    detailId: "0401"
+    detailId: "SA0401"
   },
   {
     code: "1330",

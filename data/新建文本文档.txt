@@ -1,0 +1,3 @@
+satImg: "images/mike-1990-sat.jpg",
+    trackImg: "images/mike-1990-track.jpg",
+    note: "1990年风王，20世纪最强登陆台之一。"

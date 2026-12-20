@@ -98,7 +98,10 @@
           month: t.month || '',
           region: t.region || "西北太平洋",
           wind: { kts: t.kts, pressure: t.pressure, ace: t.ace, size: t.size ?? null, duration: t.duration, nature: t.nature },
-          official: { kts: t.officialKts ?? t.kts, pressure: t.officialPressure ?? t.pressure, ace: t.officialAce ?? t.ace, size: t.officialSize ?? t.size ?? null, duration: t.duration, nature: t.nature }
+          official: { kts: t.officialKts ?? t.kts, pressure: t.officialPressure ?? t.pressure, ace: t.officialAce ?? t.ace, size: t.officialSize ?? t.size ?? null, duration: t.officialDuration ?? t.duration, nature: t.officialNature ?? t.nature },
+          satImg: t.satImg || "",
+          trackImg: t.trackImg || "",
+          note: t.note || ""
         };
       }
     }
