@@ -18,11 +18,17 @@
         linear-gradient(160deg, #03060c 0%, #081321 50%, #04070d 100%);
       background-attachment: fixed;
     }
-    .wrap { max-width: 900px; margin: 0 auto; }
-    .back { display: inline-block; color: #6cb6ff; text-decoration: none; font-size: 15px; margin-bottom: 18px; }
-    .back:hover { text-decoration: underline; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .nav-back { margin-bottom: 18px; font-size: 15px; }
+    .nav-back a {
+      color: #6cb6ff; text-decoration: none; transition: 0.2s;
+    }
+    .nav-back a:hover { color: #a9d7ff; text-decoration: underline; }
+    .nav-back span { color: #496582; margin: 0 8px; }
+
     h1 { font-size: 28px; letter-spacing: 1px; margin-bottom: 8px; }
-    .sub { color: #8fa6c0; font-size: 14px; margin-bottom: 24px; }
+    .sub { color: #8fa6c0; font-size: 14px; margin-bottom: 24px; line-height: 1.7; }
+
     .card {
       background: rgba(18, 20, 23, 0.86);
       border: 1px solid rgba(255,255,255,0.08);
@@ -30,14 +36,55 @@
       padding: 24px 26px;
       margin-bottom: 20px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      backdrop-filter: blur(6px);
     }
-    h2 { font-size: 18px; color: #8fc7ff; margin-bottom: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 18px; }
-    .item { background: rgba(8, 13, 20, 0.75); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 12px 14px; }
+    h2 {
+      font-size: 18px; color: #8fc7ff; margin-bottom: 14px;
+      letter-spacing: 1px; display: flex; align-items: center; gap: 8px;
+    }
+    .tag-note {
+      font-size: 12px; color: #8fa6c0; font-weight: 400;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 2px 8px; border-radius: 999px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px 16px;
+    }
+    .item {
+      background: rgba(8, 13, 20, 0.75);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
     .label { color: #8fa6c0; font-size: 13px; margin-bottom: 5px; }
     .value { font-size: 16px; color: #eef5ff; font-weight: 600; }
+
+    .official-table-wrap { overflow-x: auto; }
+    table {
+      width: 100%; border-collapse: collapse; min-width: 560px;
+    }
+    th, td {
+      padding: 11px 12px; text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      font-size: 14px;
+    }
+    th {
+      background: rgba(28, 36, 48, 0.95);
+      color: #8fc7ff; font-weight: 700;
+    }
+    td.row-name {
+      text-align: left; color: #9fb4cc; font-weight: 600;
+      white-space: nowrap;
+    }
+    .val-highlight { color: #eef5ff; font-weight: 600; }
+    .val-dim { color: #667c94; }
+
     .note { color: #b8c6d8; line-height: 1.8; font-size: 15px; }
-    .img-box { text-align: center; margin-top: 10px; }
+    .img-box { text-align: center; margin-top: 8px; }
     .img-box img {
       max-width: 100%;
       border-radius: 12px;
@@ -49,15 +96,28 @@
 </head>
 <body>
   <div class="wrap">
-    <a class="back" href="../archive.html">← 返回台风档案</a>
-&nbsp;&nbsp;|&nbsp;&nbsp;
-<a class="back" href="../ranking.html">← 返回台风排行</a>
+    <div class="nav-back">
+      <a href="../archive.html">← 返回台风档案</a>
+      <span>|</span>
+      <a href="../ranking.html">← 返回台风排行</a>
+    </div>
+
     <h1 id="title">台风详情</h1>
     <div class="sub" id="subtitle"></div>
 
     <div class="card">
-      <h2>基本数据</h2>
-      <div class="grid" id="grid"></div>
+      <h2>基本信息</h2>
+      <div class="grid" id="basicGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>风评 / 档案主值 <span class="tag-note" id="windTag">综合数据</span></h2>
+      <div class="grid" id="windGrid"></div>
+    </div>
+
+    <div class="card" id="officialCard">
+      <h2>官方三机构对比 <span class="tag-note">CMA / JMA / JTWC</span></h2>
+      <div class="official-table-wrap" id="officialTable"></div>
     </div>
 
     <div class="card">
@@ -80,90 +140,217 @@
   <script src="../data/ranking.js"></script>
   <script>
     const params = new URLSearchParams(location.search);
-    const id = params.get('id');
+    const id = decodeURIComponent(params.get('id') || '').trim();
+
     const normalData = window.TYPHOON_DATA || [];
     const historyData = window.RANKING_HISTORY || [];
 
-    let item = historyData.find(x => String(x.code) === String(id));
-    let isHistory = !!item;
+    const t = normalData.find(x => String(x.code).toLowerCase() === id.toLowerCase());
+    const h = historyData.find(x => String(x.code).toLowerCase() === id.toLowerCase());
 
-    if (!item) {
-      const t = normalData.find(x => String(x.code) === String(id));
-      if (t) {
-        item = {
-          code: String(t.code),
-          cn: t.cn,
-          en: t.en,
-          year: t.year,
-          month: t.month || '',
-          region: t.region || "西北太平洋",
-          wind: { kts: t.kts, pressure: t.pressure, ace: t.ace, size: t.size ?? null, duration: t.duration, nature: t.nature },
-          official: { kts: t.officialKts ?? t.kts, pressure: t.officialPressure ?? t.pressure, ace: t.officialAce ?? t.ace, size: t.officialSize ?? t.size ?? null, duration: t.officialDuration ?? t.duration, nature: t.officialNature ?? t.nature },
-          satImg: t.satImg || "",
-          trackImg: t.trackImg || "",
-          note: t.note || ""
-        };
-      }
-    }
+    const fmt = (v, suffix = '') => {
+      if (v === null || v === undefined || v === '' || v === '—') return '<span class="val-dim">—</span>';
+      return `<span class="val-highlight">${v}${suffix}</span>`;
+    };
 
     const titleEl = document.getElementById('title');
     const subtitleEl = document.getElementById('subtitle');
-    const gridEl = document.getElementById('grid');
-    const noteEl = document.getElementById('note');
+    const basicGrid = document.getElementById('basicGrid');
+    const windGrid = document.getElementById('windGrid');
+    const windTag = document.getElementById('windTag');
+    const officialCard = document.getElementById('officialCard');
+    const officialTable = document.getElementById('officialTable');
     const satBox = document.getElementById('satBox');
     const trackBox = document.getElementById('trackBox');
+    const noteEl = document.getElementById('note');
 
-    if (!item) {
+    if (!t && !h) {
       titleEl.textContent = "未找到该台风";
       subtitleEl.textContent = "请返回档案或排行页重新选择。";
+      ['basicGrid','windGrid','officialCard','satBox','trackBox','note'].forEach(k => {
+        const el = document.getElementById(k);
+        if (el) el.parentElement.style.display = 'none';
+      });
     } else {
-      document.title = `${item.code} ${item.cn} - SITE-02号风库`;
-      titleEl.textContent = `${item.code} ${item.cn}（${item.en}）`;
-      subtitleEl.textContent = `${item.year}年 · ${item.region || "西北太平洋"}`;
+      // 合并普通档案与历史风王条目
+      const code = (t && t.code) || (h && h.code) || id;
+      const cn = (t && t.cn) || (h && h.cn) || '';
+      const en = (t && t.en) || (h && h.en) || '';
+      const year = (t && t.year) || (h && h.year) || '';
+      const region = (t && t.region) || (h && h.region) || '西北太平洋';
 
-      const w = item.wind || {};
-      const o = item.official || w;
+      const windObj = (h && h.wind) ? h.wind : {
+        kts: t && t.kts,
+        pressure: t && t.pressure,
+        ace: t && t.ace,
+        size: t && t.size,
+        duration: t && t.duration,
+        nature: t && t.nature
+      };
+      const officialObj = (h && h.official) ? h.official : {
+        kts: t && (t.officialKts ?? t.kts),
+        pressure: t && (t.officialPressure ?? t.pressure),
+        ace: t && (t.officialAce ?? t.ace),
+        duration: t && (t.officialDuration ?? t.duration),
+        nature: t && (t.officialNature ?? t.nature)
+      };
 
-      const fields = [
-        ["编号", item.code],
-        ["中文名", item.cn],
-        ["英文名", item.en],
-        ["年份", item.year + "年"],
-        ["洋区", item.region || "西北太平洋"],
-        ["风评最大风速/kt", w.kts ?? "-"],
-        ["风评最低气压/hPa", w.pressure ?? "-"],
-        ["风评ACE", w.ace ?? "-"],
-        ["风评性质", w.nature ?? "-"],
-        ["官评最大风速/kt", o.kts ?? "-"],
-        ["官评最低气压/hPa", o.pressure ?? "-"],
-        ["官评ACE", o.ace ?? "-"],
-        ["官评性质", o.nature ?? "-"],
-        ["环流规模/km", w.size ?? "-"],
-        ["存活时间/h", w.duration ?? "-"]
+      document.title = `${code} ${cn}（${en}） - SITE-02号风库`;
+      titleEl.textContent = `${code} ${cn}${en ? `（${en}）` : ''}`;
+      subtitleEl.textContent = `${year}年 · ${region}`;
+
+      // 1. 基本信息
+      const basicFields = [
+        ["编号", code],
+        ["中文名", cn || "—"],
+        ["英文名", en || "—"],
+        ["年份", year ? year + "年" : "—"],
+        ["洋区", region],
+        ["性质 / 等级", t && t.nature ? t.nature : (officialObj.nature || "—")],
+        ["飓风/巅峰等级", t && t.category ? t.category : "—"],
+        ["蒲福等级", t && t.beaufort != null ? t.beaufort : "—"]
       ];
-
-      gridEl.innerHTML = fields.map(([k, v]) => `
+      basicGrid.innerHTML = basicFields.map(([k, v]) => `
         <div class="item">
           <div class="label">${k}</div>
           <div class="value">${v}</div>
         </div>
       `).join('');
 
-      noteEl.textContent = item.note || "暂无备注，后续可在这里补充路径分析、卫星云图说明或个人笔记。";
+      // 2. 风评 / 档案主值
+      const hasTrueWind = Boolean(h && h.wind) || (t && Number(t.year) === 2026);
+      windTag.textContent = hasTrueWind ? "风评数据" : "未单独录入风评 · 按官评回退展示";
 
-      if (item.satImg) {
-        const src = item.satImg.startsWith('../') ? item.satImg : '../' + item.satImg;
-        satBox.innerHTML = `<img src="${src}" alt="卫星云图"><div class="img-caption">${item.cn} 卫星云图</div>`;
+      const windFields = [
+        ["最大风速", windObj.kts != null ? windObj.kts + " kt" : "—"],
+        ["最高强度", (t && t.kmh != null) ? t.kmh + " km/h" : (windObj.kts != null ? Math.round(windObj.kts * 1.852) + " km/h" : "—")],
+        ["最低气压", windObj.pressure != null ? windObj.pressure + " hPa" : "—"],
+        ["ACE", windObj.ace != null ? windObj.ace : "—"],
+        ["活跃时间", windObj.duration != null && windObj.duration !== "" ? windObj.duration + " h" : "—"],
+        ["性质", windObj.nature || "—"],
+        ["环流规模", windObj.size != null && windObj.size !== "" ? windObj.size + " km" : "—"]
+      ];
+      windGrid.innerHTML = windFields.map(([k, v]) => `
+        <div class="item">
+          <div class="label">${k}</div>
+          <div class="value">${v}</div>
+        </div>
+      `).join('');
+
+      // 3. 官方三机构对比（CMA / JMA / JTWC）
+      const hasMultiOfficial = t && (
+        t.cmaKts != null || t.cmaPressure != null || t.cmaLevel ||
+        t.jmaKts != null || t.jmaPressure != null || t.jmaLevel ||
+        t.jtwcKts != null || t.jtwcPressure != null || t.jtwcLevel
+      );
+
+      if (hasMultiOfficial) {
+        officialTable.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>指标</th>
+                <th>CMA（中央气象台）</th>
+                <th>JMA（日本气象厅）</th>
+                <th>JTWC（联合台风警报中心）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-name">巅峰风速</td>
+                <td>${fmt(t.cmaKts, ' m/s')}</td>
+                <td>${fmt(t.jmaKts, ' kt')}</td>
+                <td>${fmt(t.jtwcKts, ' kt')}</td>
+              </tr>
+              <tr>
+                <td class="row-name">最低气压</td>
+                <td>${fmt(t.cmaPressure, ' hPa')}</td>
+                <td>${fmt(t.jmaPressure, ' hPa')}</td>
+                <td>${fmt(t.jtwcPressure, ' hPa')}</td>
+              </tr>
+              <tr>
+                <td class="row-name">巅峰等级</td>
+                <td>${fmt(t.cmaLevel)}</td>
+                <td>${fmt(t.jmaLevel)}</td>
+                <td>${fmt(t.jtwcLevel)}</td>
+              </tr>
+              <tr>
+                <td class="row-name">ACE</td>
+                <td>${fmt(t.cmaAce)}</td>
+                <td>${fmt(t.jmaAce)}</td>
+                <td>${fmt(t.jtwcAce)}</td>
+              </tr>
+              <tr>
+                <td class="row-name">活跃时间</td>
+                <td>${fmt(t.cmaDuration, ' h')}</td>
+                <td>${fmt(t.jmaDuration, ' h')}</td>
+                <td>${fmt(t.jtwcDuration, ' h')}</td>
+              </tr>
+            </tbody>
+          </table>
+        `;
       } else {
-        satBox.innerHTML = `<p class="note">暂无卫星云图，可后续在 images 文件夹补充。</p>`;
+        // 历史风王条目：展示风评 vs 官评 简表
+        officialTable.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>指标</th>
+                <th>风评</th>
+                <th>官评</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-name">最大风速</td>
+                <td>${fmt(windObj.kts, ' kt')}</td>
+                <td>${fmt(officialObj.kts, ' kt')}</td>
+              </tr>
+              <tr>
+                <td class="row-name">最低气压</td>
+                <td>${fmt(windObj.pressure, ' hPa')}</td>
+                <td>${fmt(officialObj.pressure, ' hPa')}</td>
+              </tr>
+              <tr>
+                <td class="row-name">ACE</td>
+                <td>${fmt(windObj.ace)}</td>
+                <td>${fmt(officialObj.ace)}</td>
+              </tr>
+              <tr>
+                <td class="row-name">活跃时间</td>
+                <td>${fmt(windObj.duration, ' h')}</td>
+                <td>${fmt(officialObj.duration, ' h')}</td>
+              </tr>
+              <tr>
+                <td class="row-name">性质</td>
+                <td>${fmt(windObj.nature)}</td>
+                <td>${fmt(officialObj.nature)}</td>
+              </tr>
+            </tbody>
+          </table>
+        `;
       }
 
-      if (item.trackImg) {
-        const src = item.trackImg.startsWith('../') ? item.trackImg : '../' + item.trackImg;
-        trackBox.innerHTML = `<img src="${src}" alt="路径图"><div class="img-caption">${item.cn} 路径图</div>`;
+      // 4. 图片与备注（兼容普通档案与历史条目）
+      const satImg = (t && t.satImg) || (h && h.satImg) || "";
+      const trackImg = (t && t.trackImg) || (h && h.trackImg) || "";
+      const noteText = (t && t.note) || (h && h.note) || "";
+
+      const resolveSrc = (p) => p.startsWith('../') ? p : '../' + p;
+
+      if (satImg) {
+        satBox.innerHTML = `<img src="${resolveSrc(satImg)}" alt="${cn} 卫星云图"><div class="img-caption">${cn} 卫星云图</div>`;
       } else {
-        trackBox.innerHTML = `<p class="note">暂无路径图，可后续在 images 文件夹补充。</p>`;
+        satBox.innerHTML = `<p class="note">暂无卫星云图，后续可在 images 文件夹补充。</p>`;
       }
+
+      if (trackImg) {
+        trackBox.innerHTML = `<img src="${resolveSrc(trackImg)}" alt="${cn} 路径图"><div class="img-caption">${cn} 路径图</div>`;
+      } else {
+        trackBox.innerHTML = `<p class="note">暂无路径图，后续可在 images 文件夹补充。</p>`;
+      }
+
+      noteEl.textContent = noteText || "暂无备注，后续可在这里补充路径分析、卫星云图说明或个人笔记。";
     }
   </script>
 </body>
