@@ -43,8 +43,9 @@
       padding: 10px 14px;
       font-size: 14px;
       outline: none;
+      transition: opacity 0.2s;
     }
-    .filters input { flex: 1; min-width: 220px; }
+    .filters input { flex: 1; min-width: 240px; }
     .filters input:focus, .filters select:focus { border-color: #35a5ff; }
     .count { margin-left: auto; align-self: center; color: #8fa6c0; font-size: 14px; }
 
@@ -92,7 +93,7 @@
     <h1>台风档案</h1>
 
     <div class="filters">
-      <input id="searchInput" type="text" placeholder="搜索中文名或英文名（即时筛选）">
+      <input id="searchInput" type="text" placeholder="搜索中文名 / 英文名 / 编号（自动全局跨年份洋区）">
       <select id="yearSelect"></select>
       <select id="regionSelect"></select>
       <span class="count" id="countText"></span>
@@ -159,40 +160,54 @@
 
     function render() {
       const kw = searchInput.value.trim().toLowerCase();
+      const isGlobal = kw.length > 0;
       const year = Number(yearSelect.value);
       const region = regionSelect.value;
 
-      const list = data
-        .filter(item => {
-          const matchYear = item.year === year;
-          const matchRegion = item.region === region;
-          const matchKw = !kw ||
-            item.cn.toLowerCase().includes(kw) ||
-            item.en.toLowerCase().includes(kw) ||
-            item.code.toLowerCase().includes(kw);
-          return matchYear && matchRegion && matchKw;
-        })
-        .sort((a, b) => String(a.code).localeCompare(String(b.code)));
+      // 搜索时置灰下拉，提示当前为全局搜索
+      yearSelect.disabled = isGlobal;
+      regionSelect.disabled = isGlobal;
+      yearSelect.style.opacity = isGlobal ? "0.45" : "1";
+      regionSelect.style.opacity = isGlobal ? "0.45" : "1";
+
+      let list = data.filter(item => {
+        if (isGlobal) {
+          const hay = `${item.code || ""} ${item.cn || ""} ${item.en || ""}`.toLowerCase();
+          return hay.includes(kw);
+        }
+        const itemYear = Number(item.year);
+        const itemRegion = item.region || "西北太平洋";
+        return itemYear === year && itemRegion === region;
+      });
+
+      list.sort((a, b) => {
+        const ya = Number(a.year) || 0;
+        const yb = Number(b.year) || 0;
+        if (ya !== yb) return ya - yb;
+        return String(a.code || "").localeCompare(String(b.code || ""));
+      });
 
       tableBody.innerHTML = '';
       emptyMsg.style.display = list.length ? 'none' : 'block';
-      countText.textContent = `共 ${list.length} 条`;
+      emptyMsg.textContent = isGlobal ? "未找到匹配的台风" : "暂无符合条件的数据";
+      countText.textContent = isGlobal ? `全局搜索：共 ${list.length} 条` : `共 ${list.length} 条`;
 
       list.forEach(item => {
         const tr = document.createElement('tr');
+        const durationVal = (item.duration === "" || item.duration == null) ? "-" : item.duration;
         tr.innerHTML = `
-          <td>${item.code}</td>
-          <td><a href="typhoon/detail.html?id=${item.code}">${item.cn}</a></td>
-          <td>${item.en}</td>
-          <td>${item.beaufort}</td>
-          <td>${item.kts}</td>
-          <td>${item.kmh}</td>
-          <td>${item.cma}</td>
-          <td>${item.pressure}</td>
-          <td>${item.category}</td>
-          <td>${item.ace}</td>
-          <td>${item.nature}</td>
-          <td>${item.duration === "" ? "-" : item.duration}</td>
+          <td>${item.code ?? "-"}</td>
+          <td><a href="typhoon/detail.html?id=${encodeURIComponent(item.code || "")}">${item.cn ?? "-"}</a></td>
+          <td>${item.en ?? "-"}</td>
+          <td>${item.beaufort ?? "-"}</td>
+          <td>${item.kts ?? "-"}</td>
+          <td>${item.kmh ?? "-"}</td>
+          <td>${item.cma ?? "-"}</td>
+          <td>${item.pressure ?? "-"}</td>
+          <td>${item.category ?? "-"}</td>
+          <td>${item.ace ?? "-"}</td>
+          <td>${item.nature ?? "-"}</td>
+          <td>${durationVal}</td>
         `;
         tableBody.appendChild(tr);
       });
