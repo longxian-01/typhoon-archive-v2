@@ -164,6 +164,7 @@
     const emptyMsg = document.getElementById('emptyMsg');
     const tabs = document.getElementById('tabs');
 
+    const windRatings = window.WIND_RATINGS || {};
     let currentMetric = 'kts';
 
     regions.forEach(r => {
@@ -187,43 +188,78 @@
       monthSelect.appendChild(opt);
     }
 
-    // 合并档案数据与历史风王数据
+    function applyWindRating(code, baseWind) {
+      const w = windRatings[String(code)] || {};
+      return {
+        kts: w.kts ?? baseWind.kts,
+        pressure: w.pressure ?? baseWind.pressure,
+        ace: baseWind.ace,
+        size: baseWind.size,
+        duration: baseWind.duration,
+        nature: w.nature ?? baseWind.nature
+      };
+    }
+
     function buildPool() {
       const pool = [];
 
       (window.TYPHOON_DATA || []).forEach(t => {
-        const num = Number(String(t.code).slice(-2));
-        const inferMonth = t.month || Math.min(12, 6 + Math.floor((num - 1) / 5));
+        const code = String(t.code);
+        const m = Number(t.month);
+        let validMonth = (m >= 1 && m <= 12) ? m : null;
+        if (code === "0023") validMonth = 1; // 苏力跨年，1月巅峰
+
+        const baseWind = {
+          kts: t.kts,
+          pressure: t.pressure,
+          ace: t.ace,
+          size: t.size ?? null,
+          duration: (t.duration === "" || t.duration == null) ? null : Number(t.duration),
+          nature: t.nature
+        };
+
+        const official = {
+          kts: t.officialKts ?? t.kts,
+          pressure: t.officialPressure ?? t.pressure,
+          ace: t.officialAce ?? t.ace,
+          size: t.officialSize ?? t.size ?? null,
+          duration: (t.officialDuration === "" || t.officialDuration == null)
+            ? ((t.duration === "" || t.duration == null) ? null : Number(t.duration))
+            : Number(t.officialDuration),
+          nature: t.officialNature ?? t.nature
+        };
+
         pool.push({
-          code: String(t.code),
+          code,
           cn: t.cn,
           en: t.en,
-          year: t.year,
-          month: inferMonth,
+          year: Number(t.year),
+          month: validMonth,
           region: t.region || "西北太平洋",
-          wind: {
-            kts: t.kts,
-            pressure: t.pressure,
-            ace: t.ace,
-            size: t.size ?? null,
-            duration: t.duration === "" || t.duration == null ? null : Number(t.duration),
-            nature: t.nature
-          },
-       official: {
-            kts: t.officialKts ?? t.kts,
-            pressure: t.officialPressure ?? t.pressure,
-            ace: t.officialAce ?? t.ace,
-            size: t.officialSize ?? t.size ?? null,
-            duration: t.officialDuration === "" || t.officialDuration == null ? (t.duration === "" || t.duration == null ? null : Number(t.duration)) : Number(t.officialDuration),
-            nature: t.officialNature ?? t.nature
-          }
+          wind: applyWindRating(code, baseWind),
+          official
         });
       });
 
       (window.RANKING_HISTORY || []).forEach(h => {
-        const idx = pool.findIndex(x => x.code === String(h.code));
-        if (idx >= 0) pool.splice(idx, 1);
-        pool.push(h);
+        const code = String(h.code);
+        const baseWind = h.wind || {};
+        const wind = applyWindRating(code, baseWind);
+        const item = {
+          ...h,
+          code,
+          year: Number(h.year),
+          month: h.month ?? null,
+          region: h.region || "西北太平洋",
+          wind,
+          official: h.official || { kts: null, pressure: null, ace: null, size: null, duration: null, nature: null }
+        };
+        const idx = pool.findIndex(x => x.code === code);
+        if (idx >= 0) {
+          pool[idx] = { ...pool[idx], ...item, official: pool[idx].official, wind };
+        } else {
+          pool.push(item);
+        }
       });
 
       return pool;
@@ -239,7 +275,7 @@
     }
 
     function getMetricValue(item, mode, metric) {
-      const obj = item[mode] || {};
+      const obj = (item && item[mode]) || {};
       return obj[metric];
     }
 
@@ -288,7 +324,6 @@
       const mode = evalSelect.value;
       const kw = searchInput.value.trim().toLowerCase();
 
-      // 基础过滤（洋区、时代、关键词）
       let filtered = pool.filter(item => {
         if ((item.region || "西北太平洋") !== region) return false;
         if (era === '20c' && item.year >= 2000) return false;
@@ -303,10 +338,8 @@
       let displayList = [];
 
       if (type === 'year') {
-        // 单年：该年全部台风一起排
         displayList = filtered.filter(item => item.year === year);
       } else if (type === 'all') {
-        // 全年代：每一年只挑最强的一个
         const byYear = new Map();
         filtered.forEach(item => {
           if (!byYear.has(item.year)) byYear.set(item.year, []);
@@ -317,10 +350,10 @@
           if (best) displayList.push(best);
         });
       } else if (type === 'month') {
-        // 单月：1~12月，每个月只挑最强的一个，12个月一起排
         const byMonth = new Map();
         filtered.forEach(item => {
-          const m = Number(item.month) || 1;
+          const m = Number(item.month);
+          if (!(m >= 1 && m <= 12)) return;
           if (!byMonth.has(m)) byMonth.set(m, []);
           byMonth.get(m).push(item);
         });
@@ -333,7 +366,6 @@
         }
       }
 
-      // 按当前指标排序
       displayList.sort((a, b) => {
         const va = getMetricValue(a, mode, currentMetric);
         const vb = getMetricValue(b, mode, currentMetric);

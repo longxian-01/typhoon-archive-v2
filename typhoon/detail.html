@@ -144,6 +144,7 @@
 
     const normalData = window.TYPHOON_DATA || [];
     const historyData = window.RANKING_HISTORY || [];
+    const windRatings = window.WIND_RATINGS || {};
 
     const t = normalData.find(x => String(x.code).toLowerCase() === id.toLowerCase());
     const h = historyData.find(x => String(x.code).toLowerCase() === id.toLowerCase());
@@ -185,7 +186,11 @@
         ace: t && t.ace,
         size: t && t.size,
         duration: t && t.duration,
-        nature: t && t.nature
+        nature: t && t.nature,
+      const windRating = windRatings[String(code)] || {};
+      if (windRating.kts != null) windObj.kts = windRating.kts;
+      if (windRating.pressure != null) windObj.pressure = windRating.pressure;
+      if (windRating.nature) windObj.nature = windRating.nature;
       };
       const officialObj = (h && h.official) ? h.official : {
         kts: t && (t.officialKts ?? t.kts),
@@ -218,7 +223,7 @@
       `).join('');
 
       // 2. 风评 / 档案主值
-      const hasTrueWind = Boolean(h && h.wind) || (t && Number(t.year) === 2026);
+      const hasTrueWind = Boolean(h && h.wind) || (t && Number(t.year) === 2026) || Boolean(windRatings[String(code)]);
       windTag.textContent = hasTrueWind ? "风评数据" : "未单独录入风评 · 按官评回退展示";
 
       const windFields = [

@@ -77,6 +77,7 @@ def read_xlsx_rows(path):
     all_rows = []
     for sh in sheets:
         root = ET.fromstring(z.read(sh))
+        sheet_rows = []
         for row in root.findall(f".//{NS}sheetData/{NS}row"):
             vals = {}
             for c in row.findall(f"{NS}c"):
@@ -105,7 +106,12 @@ def read_xlsx_rows(path):
                 vals[col] = val
             if vals:
                 mx = max(vals.keys())
-                all_rows.append([vals.get(i) for i in range(mx + 1)])
+                sheet_rows.append([vals.get(i) for i in range(mx + 1)])
+        # Only the annual data sheets have the official-review header.  Skip
+        # 年度汇总 / 说明 so their rows cannot masquerade as storm records.
+        header = sheet_rows[0] if sheet_rows else []
+        if len(header) >= 19 and header[0] == "编号" and header[1] == "CMA编号" and header[13] == "CMA ACE":
+            all_rows.extend(sheet_rows)
     return all_rows
 
 def parse_old_typhoon_js(txt):
