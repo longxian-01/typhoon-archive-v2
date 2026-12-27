@@ -36,17 +36,38 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.45);
       backdrop-filter: blur(6px);
     }
-    h2 { font-size: 18px; color: #8fc7ff; margin-bottom: 14px; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
-    .tag-note { font-size: 12px; color: #8fa6c0; font-weight: 400; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 999px; }
+    h2 {
+      font-size: 18px; color: #8fc7ff; margin-bottom: 14px;
+      letter-spacing: 1px; display: flex; align-items: center; gap: 8px;
+    }
+    .tag-note {
+      font-size: 12px; color: #8fa6c0; font-weight: 400;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 2px 8px; border-radius: 999px;
+    }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 16px; }
-    .item { background: rgba(8, 13, 20, 0.75); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 12px 14px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px 16px;
+    }
+    .item {
+      background: rgba(8, 13, 20, 0.75);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
     .label { color: #8fa6c0; font-size: 13px; margin-bottom: 5px; }
     .value { font-size: 16px; color: #eef5ff; font-weight: 600; }
 
     .official-table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; min-width: 560px; }
-    th, td { padding: 11px 12px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 14px; }
+    th, td {
+      padding: 11px 12px; text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      font-size: 14px;
+    }
     th { background: rgba(28, 36, 48, 0.95); color: #8fc7ff; font-weight: 700; }
     td.row-name { text-align: left; color: #9fb4cc; font-weight: 600; white-space: nowrap; }
     .val-highlight { color: #eef5ff; font-weight: 600; }
@@ -69,158 +90,195 @@
     <h1 id="title">台风详情</h1>
     <div class="sub" id="subtitle"></div>
 
-    <div class="card"><h2>基本信息</h2><div class="grid" id="basicGrid"></div></div>
-    <div class="card"><h2>风评 / 档案主值 <span class="tag-note" id="windTag">综合数据</span></h2><div class="grid" id="windGrid"></div></div>
-    <div class="card" id="officialCard"><h2>官方三机构对比 <span class="tag-note">CMA / JMA / JTWC</span></h2><div class="official-table-wrap" id="officialTable"></div></div>
-    <div class="card"><h2>卫星云图</h2><div class="img-box" id="satBox"></div></div>
-    <div class="card"><h2>路径图</h2><div class="img-box" id="trackBox"></div></div>
-    <div class="card"><h2>备注 / 分析</h2><p class="note" id="note"></p></div>
+    <div class="card">
+      <h2>基本信息</h2>
+      <div class="grid" id="basicGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>风评 / 档案主值 <span class="tag-note" id="windTag">综合数据</span></h2>
+      <div class="grid" id="windGrid"></div>
+    </div>
+
+    <div class="card" id="officialCard">
+      <h2>官方三机构对比 <span class="tag-note">CMA / JMA / JTWC</span></h2>
+      <div class="official-table-wrap" id="officialTable"></div>
+    </div>
+
+    <div class="card">
+      <h2>卫星云图</h2>
+      <div class="img-box" id="satBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>路径图</h2>
+      <div class="img-box" id="trackBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>备注 / 分析</h2>
+      <p class="note" id="note"></p>
+    </div>
   </div>
 
   <script src="../data/typhoons.js"></script>
   <script src="../data/ranking.js"></script>
+  <script src="../data/media.js"></script>
   <script>
-    const params = new URLSearchParams(location.search);
-    const rawId = params.get('id') || '';
-    const id = decodeURIComponent(rawId).trim();
+    try {
+      const params = new URLSearchParams(location.search);
+      const id = decodeURIComponent(params.get('id') || '').trim();
 
-    const normalData = Array.isArray(window.TYPHOON_DATA) ? window.TYPHOON_DATA : [];
-    const historyData = Array.isArray(window.RANKING_HISTORY) ? window.RANKING_HISTORY : [];
-    const windRatings = window.WIND_RATINGS || {};
+      const normalData = window.TYPHOON_DATA || [];
+      const historyData = window.RANKING_HISTORY || [];
+      const windRatings = window.WIND_RATINGS || {};
+      const mediaData = window.TYPHOON_MEDIA || {};
 
-    const t = normalData.find(x => String(x?.code || '').toLowerCase() === id.toLowerCase());
-    const h = historyData.find(x => String(x?.code || '').toLowerCase() === id.toLowerCase());
+      const t = normalData.find(x => String(x.code).toLowerCase() === id.toLowerCase());
+      const h = historyData.find(x => String(x.code).toLowerCase() === id.toLowerCase());
 
-    const safe = (v, fallback = '—') => (v === null || v === undefined || v === '' ? fallback : v);
+      const fmt = (v, suffix = '') => {
+        if (v === null || v === undefined || v === '' || v === '—') return '<span class="val-dim">—</span>';
+        return `<span class="val-highlight">${v}${suffix}</span>`;
+      };
 
-    const titleEl = document.getElementById('title');
-    const subtitleEl = document.getElementById('subtitle');
-    const basicGrid = document.getElementById('basicGrid');
-    const windGrid = document.getElementById('windGrid');
-    const windTag = document.getElementById('windTag');
-    const officialTable = document.getElementById('officialTable');
-    const satBox = document.getElementById('satBox');
-    const trackBox = document.getElementById('trackBox');
-    const noteEl = document.getElementById('note');
+      const titleEl = document.getElementById('title');
+      const subtitleEl = document.getElementById('subtitle');
+      const basicGrid = document.getElementById('basicGrid');
+      const windGrid = document.getElementById('windGrid');
+      const windTag = document.getElementById('windTag');
+      const officialCard = document.getElementById('officialCard');
+      const officialTable = document.getElementById('officialTable');
+      const satBox = document.getElementById('satBox');
+      const trackBox = document.getElementById('trackBox');
+      const noteEl = document.getElementById('note');
 
-    if (!t && !h) {
-      titleEl.textContent = "未找到该台风";
-      subtitleEl.textContent = "请返回档案或排行页重新选择。";
-    } else {
-      const code = String(t?.code || h?.code || id);
-      const cn = safe(t?.cn || h?.cn, '');
-      const en = safe(t?.en || h?.en, '');
-      const year = safe(t?.year || h?.year, '');
-      const region = safe(t?.region || h?.region, '西北太平洋');
-
-      const windObj = { ...(h?.wind || {}) };
-      windObj.kts = windObj.kts ?? t?.kts ?? null;
-      windObj.pressure = windObj.pressure ?? t?.pressure ?? null;
-      windObj.ace = windObj.ace ?? t?.ace ?? null;
-      windObj.duration = windObj.duration ?? t?.duration ?? null;
-      windObj.nature = windObj.nature ?? t?.nature ?? null;
-
-      const wr = windRatings[code] || {};
-      if (wr.kts != null) windObj.kts = wr.kts;
-      if (wr.pressure != null) windObj.pressure = wr.pressure;
-      if (wr.nature) windObj.nature = wr.nature;
-
-      const officialObj = { ...(h?.official || {}) };
-      officialObj.kts = officialObj.kts ?? t?.officialKts ?? t?.kts ?? null;
-      officialObj.pressure = officialObj.pressure ?? t?.officialPressure ?? t?.pressure ?? null;
-      officialObj.ace = officialObj.ace ?? t?.officialAce ?? t?.ace ?? null;
-      officialObj.duration = officialObj.duration ?? t?.officialDuration ?? t?.duration ?? null;
-      officialObj.nature = officialObj.nature ?? t?.officialNature ?? t?.nature ?? null;
-
-      document.title = `${code} ${cn}（${en}） - SITE-02号风库`;
-      titleEl.textContent = `${code} ${cn}${en ? `（${en}）` : ''}`;
-      subtitleEl.textContent = `${year}年 · ${region}`;
-
-      // 1. 基本信息
-      const basicFields = [
-        ["编号", code],
-        ["中文名", safe(cn)],
-        ["英文名", safe(en)],
-        ["年份", year ? `${year}年` : "—"],
-        ["洋区", region],
-        ["性质 / 等级", safe(t?.nature || officialObj.nature)],
-        ["飓风/巅峰等级", safe(t?.category)],
-        ["蒲福等级", safe(t?.beaufort)]
-      ];
-      basicGrid.innerHTML = basicFields.map(([k, v]) => `
-        <div class="item"><div class="label">${k}</div><div class="value">${v}</div></div>
-      `).join('');
-
-      // 2. 风评 / 档案主值
-      const hasTrueWind = Boolean(h?.wind) || (t && Number(t.year) === 2026) || Boolean(wr.kts != null);
-      windTag.textContent = hasTrueWind ? "风评数据" : "未单独录入风评 · 按官评回退展示";
-
-      const kmhVal = t?.kmh != null ? t.kmh : (windObj.kts != null ? Math.round(windObj.kts * 1.852) : null);
-      const windFields = [
-        ["最大风速", windObj.kts != null ? `${windObj.kts} kt` : "—"],
-        ["最高强度", kmhVal != null ? `${kmhVal} km/h` : "—"],
-        ["最低气压", windObj.pressure != null ? `${windObj.pressure} hPa` : "—"],
-        ["ACE", safe(windObj.ace)],
-        ["活跃时间", (windObj.duration !== null && windObj.duration !== undefined && windObj.duration !== "") ? `${windObj.duration} h` : "—"],
-        ["性质", safe(windObj.nature)],
-        ["环流规模", (windObj.size !== null && windObj.size !== undefined && windObj.size !== "") ? `${windObj.size} km` : "—"]
-      ];
-      windGrid.innerHTML = windFields.map(([k, v]) => `
-        <div class="item"><div class="label">${k}</div><div class="value">${v}</div></div>
-      `).join('');
-
-      // 3. 官方三机构对比
-      const hasMultiOfficial = t && (
-        t.cmaKts != null || t.cmaPressure != null || t.cmaLevel ||
-        t.jmaKts != null || t.jmaPressure != null || t.jmaLevel ||
-        t.jtwcKts != null || t.jtwcPressure != null || t.jtwcLevel
-      );
-
-      const fmt = (v, suffix = '') => (v === null || v === undefined || v === '' ? '<span class="val-dim">—</span>' : `<span class="val-highlight">${v}${suffix}</span>`);
-
-      if (hasMultiOfficial) {
-        officialTable.innerHTML = `
-          <table>
-            <thead><tr><th>指标</th><th>CMA（中央气象台）</th><th>JMA（日本气象厅）</th><th>JTWC（联合台风警报中心）</th></tr></thead>
-            <tbody>
-              <tr><td class="row-name">巅峰风速</td><td>${fmt(t.cmaKts, ' m/s')}</td><td>${fmt(t.jmaKts, ' kt')}</td><td>${fmt(t.jtwcKts, ' kt')}</td></tr>
-              <tr><td class="row-name">最低气压</td><td>${fmt(t.cmaPressure, ' hPa')}</td><td>${fmt(t.jmaPressure, ' hPa')}</td><td>${fmt(t.jtwcPressure, ' hPa')}</td></tr>
-              <tr><td class="row-name">巅峰等级</td><td>${fmt(t.cmaLevel)}</td><td>${fmt(t.jmaLevel)}</td><td>${fmt(t.jtwcLevel)}</td></tr>
-              <tr><td class="row-name">ACE</td><td>${fmt(t.cmaAce)}</td><td>${fmt(t.jmaAce)}</td><td>${fmt(t.jtwcAce)}</td></tr>
-              <tr><td class="row-name">活跃时间</td><td>${fmt(t.cmaDuration, ' h')}</td><td>${fmt(t.jmaDuration, ' h')}</td><td>${fmt(t.jtwcDuration, ' h')}</td></tr>
-            </tbody>
-          </table>
-        `;
+      if (!t && !h) {
+        titleEl.textContent = "未找到该台风";
+        subtitleEl.textContent = "请返回档案或排行页重新选择。";
+        ['basicGrid','windGrid','officialCard','satBox','trackBox','note'].forEach(k => {
+          const el = document.getElementById(k);
+          if (el) el.parentElement.style.display = 'none';
+        });
       } else {
-        officialTable.innerHTML = `
-          <table>
-            <thead><tr><th>指标</th><th>风评</th><th>官评</th></tr></thead>
-            <tbody>
-              <tr><td class="row-name">最大风速</td><td>${fmt(windObj.kts, ' kt')}</td><td>${fmt(officialObj.kts, ' kt')}</td></tr>
-              <tr><td class="row-name">最低气压</td><td>${fmt(windObj.pressure, ' hPa')}</td><td>${fmt(officialObj.pressure, ' hPa')}</td></tr>
-              <tr><td class="row-name">ACE</td><td>${fmt(windObj.ace)}</td><td>${fmt(officialObj.ace)}</td></tr>
-              <tr><td class="row-name">活跃时间</td><td>${fmt(windObj.duration, ' h')}</td><td>${fmt(officialObj.duration, ' h')}</td></tr>
-              <tr><td class="row-name">性质</td><td>${fmt(windObj.nature)}</td><td>${fmt(officialObj.nature)}</td></tr>
-            </tbody>
-          </table>
-        `;
+        const code = (t && t.code) || (h && h.code) || id;
+        const cn = (t && t.cn) || (h && h.cn) || '';
+        const en = (t && t.en) || (h && h.en) || '';
+        const year = (t && t.year) || (h && h.year) || '';
+        const region = (t && t.region) || (h && h.region) || '西北太平洋';
+
+        const baseWind = (h && h.wind) ? h.wind : {
+          kts: t && t.kts,
+          pressure: t && t.pressure,
+          ace: t && t.ace,
+          size: t && t.size,
+          duration: t && t.duration,
+          nature: t && t.nature
+        };
+
+        const windObj = { ...baseWind };
+        const windRating = windRatings[String(code)] || {};
+        if (windRating.kts != null) windObj.kts = windRating.kts;
+        if (windRating.pressure != null) windObj.pressure = windRating.pressure;
+        if (windRating.nature) windObj.nature = windRating.nature;
+
+        const officialObj = (h && h.official) ? h.official : {
+          kts: t && (t.officialKts ?? t.kts),
+          pressure: t && (t.officialPressure ?? t.pressure),
+          ace: t && (t.officialAce ?? t.ace),
+          duration: t && (t.officialDuration ?? t.duration),
+          nature: t && (t.officialNature ?? t.nature)
+        };
+
+        document.title = `${code} ${cn}（${en}） - SITE-02号风库`;
+        titleEl.textContent = `${code} ${cn}${en ? `（${en}）` : ''}`;
+        subtitleEl.textContent = `${year}年 · ${region}`;
+
+        const basicFields = [
+          ["编号", code],
+          ["中文名", cn || "—"],
+          ["英文名", en || "—"],
+          ["年份", year ? year + "年" : "—"],
+          ["洋区", region],
+          ["性质 / 等级", (t && t.nature) || (officialObj && officialObj.nature) || "—"],
+          ["飓风/巅峰等级", (t && t.category) || "—"],
+          ["蒲福等级", (t && t.beaufort != null) ? t.beaufort : "—"]
+        ];
+        basicGrid.innerHTML = basicFields.map(([k, v]) => `<div class="item"><div class="label">${k}</div><div class="value">${v}</div></div>`).join('');
+
+        const hasTrueWind = Boolean(h && h.wind) || (t && Number(t.year) === 2026) || Boolean(windRatings[String(code)]);
+        windTag.textContent = hasTrueWind ? "风评数据" : "未单独录入风评 · 按官评回退展示";
+
+        const windFields = [
+          ["最大风速", windObj.kts != null ? windObj.kts + " kt" : "—"],
+          ["最高强度", (t && t.kmh != null) ? t.kmh + " km/h" : (windObj.kts != null ? Math.round(windObj.kts * 1.852) + " km/h" : "—")],
+          ["最低气压", windObj.pressure != null ? windObj.pressure + " hPa" : "—"],
+          ["ACE", windObj.ace != null ? windObj.ace : "—"],
+          ["活跃时间", windObj.duration != null && windObj.duration !== "" ? windObj.duration + " h" : "—"],
+          ["性质", windObj.nature || "—"],
+          ["环流规模", windObj.size != null && windObj.size !== "" ? windObj.size + " km" : "—"]
+        ];
+        windGrid.innerHTML = windFields.map(([k, v]) => `<div class="item"><div class="label">${k}</div><div class="value">${v}</div></div>`).join('');
+
+        const hasMultiOfficial = t && (
+          t.cmaKts != null || t.cmaPressure != null || t.cmaLevel ||
+          t.jmaKts != null || t.jmaPressure != null || t.jmaLevel ||
+          t.jtwcKts != null || t.jtwcPressure != null || t.jtwcLevel
+        );
+
+        if (hasMultiOfficial) {
+          officialTable.innerHTML = `
+            <table>
+              <thead><tr><th>指标</th><th>CMA（中央气象台）</th><th>JMA（日本气象厅）</th><th>JTWC（联合台风警报中心）</th></tr></thead>
+              <tbody>
+                <tr><td class="row-name">巅峰风速</td><td>${fmt(t.cmaKts, ' m/s')}</td><td>${fmt(t.jmaKts, ' kt')}</td><td>${fmt(t.jtwcKts, ' kt')}</td></tr>
+                <tr><td class="row-name">最低气压</td><td>${fmt(t.cmaPressure, ' hPa')}</td><td>${fmt(t.jmaPressure, ' hPa')}</td><td>${fmt(t.jtwcPressure, ' hPa')}</td></tr>
+                <tr><td class="row-name">巅峰等级</td><td>${fmt(t.cmaLevel)}</td><td>${fmt(t.jmaLevel)}</td><td>${fmt(t.jtwcLevel)}</td></tr>
+                <tr><td class="row-name">ACE</td><td>${fmt(t.cmaAce)}</td><td>${fmt(t.jmaAce)}</td><td>${fmt(t.jtwcAce)}</td></tr>
+                <tr><td class="row-name">活跃时间</td><td>${fmt(t.cmaDuration, ' h')}</td><td>${fmt(t.jmaDuration, ' h')}</td><td>${fmt(t.jtwcDuration, ' h')}</td></tr>
+              </tbody>
+            </table>`;
+        } else {
+          officialTable.innerHTML = `
+            <table>
+              <thead><tr><th>指标</th><th>风评</th><th>官评</th></tr></thead>
+              <tbody>
+                <tr><td class="row-name">最大风速</td><td>${fmt(windObj.kts, ' kt')}</td><td>${fmt(officialObj.kts, ' kt')}</td></tr>
+                <tr><td class="row-name">最低气压</td><td>${fmt(windObj.pressure, ' hPa')}</td><td>${fmt(officialObj.pressure, ' hPa')}</td></tr>
+                <tr><td class="row-name">ACE</td><td>${fmt(windObj.ace)}</td><td>${fmt(officialObj.ace)}</td></tr>
+                <tr><td class="row-name">活跃时间</td><td>${fmt(windObj.duration, ' h')}</td><td>${fmt(officialObj.duration, ' h')}</td></tr>
+                <tr><td class="row-name">性质</td><td>${fmt(windObj.nature)}</td><td>${fmt(officialObj.nature)}</td></tr>
+              </tbody>
+            </table>`;
+        }
+
+        const media = mediaData[String(code)] || {};
+        const satImg = media.satImg || (t && t.satImg) || (h && h.satImg) || "";
+        const trackImg = media.trackImg || (t && t.trackImg) || (h && h.trackImg) || "";
+        const noteText = media.note || (t && t.note) || (h && h.note) || "";
+
+        const resolveSrc = (p) => p.startsWith('../') ? p : '../' + p;
+
+        if (satImg) {
+          satBox.innerHTML = `<img src="${resolveSrc(satImg)}" alt="${cn} 卫星云图"><div class="img-caption">${cn} 卫星云图</div>`;
+        } else {
+          satBox.innerHTML = `<p class="note">暂无卫星云图，后续可在 images 文件夹补充。</p>`;
+        }
+
+        if (trackImg) {
+          trackBox.innerHTML = `<img src="${resolveSrc(trackImg)}" alt="${cn} 路径图"><div class="img-caption">${cn} 路径图</div>`;
+        } else {
+          trackBox.innerHTML = `<p class="note">暂无路径图，后续可在 images 文件夹补充。</p>`;
+        }
+
+        noteEl.textContent = noteText || "暂无备注，后续可在这里补充路径分析、卫星云图说明或个人笔记。";
       }
-
-      // 4. 图片与备注
-      const satImg = t?.satImg || h?.satImg || '';
-      const trackImg = t?.trackImg || h?.trackImg || '';
-      const noteText = t?.note || h?.note || '';
-      const resolveSrc = p => (p.startsWith('../') ? p : `../${p}`);
-
-      satBox.innerHTML = satImg
-        ? `<img src="${resolveSrc(satImg)}" alt="${cn} 卫星云图"><div class="img-caption">${cn} 卫星云图</div>`
-        : `<p class="note">暂无卫星云图，后续可在 images 文件夹补充。</p>`;
-
-      trackBox.innerHTML = trackImg
-        ? `<img src="${resolveSrc(trackImg)}" alt="${cn} 路径图"><div class="img-caption">${cn} 路径图</div>`
-        : `<p class="note">暂无路径图，后续可在 images 文件夹补充。</p>`;
-
-      noteEl.textContent = noteText || "暂无备注，后续可在这里补充路径分析、卫星云图说明或个人笔记。";
+    } catch (err) {
+      console.error("渲染详情页时发生错误：", err);
+      const titleEl = document.getElementById('title');
+      if (titleEl) titleEl.textContent = "页面加载出错";
+      const subtitleEl = document.getElementById('subtitle');
+      if (subtitleEl) subtitleEl.textContent = "请刷新重试，或返回上一页。错误信息已输出到控制台。";
     }
   </script>
 </body>
